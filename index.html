@@ -1,0 +1,3562 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RexxesRoller — d6 Tabletop Dice Roller</title>
+  <meta
+    name="description"
+    content="Modular d6 tabletop RPG dice roller with multi-mode evaluation, exploding dice variants, flat modifiers, roll history, and pluggable special number rules."
+  />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+:root {
+  --bg: #f4efe6;
+  --surface: #fcfaf5;
+  --tray: #e9e1d2;
+  --tray-inset: rgba(45, 36, 24, 0.08);
+  --border: #d8cebd;
+  --border-strong: #bfb29d;
+
+  --ink: #1e1b17;
+  --ink-muted: #5e564a;
+  --ink-subtle: #847a6c;
+
+  --crimson: #b53827;
+  --crimson-hover: #992d1f;
+  --crimson-soft: #f7e4e0;
+
+  --sage: #2b6a4e;
+  --sage-soft: #e2f0e8;
+
+  --ochre: #b07318;
+  --ochre-soft: #f8eed9;
+
+  --die-bg: #fffdf9;
+  --die-border: #cfc4b0;
+  --die-pip: #1e1b17;
+
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+
+  --shadow-card: 0 1px 2px rgba(30, 27, 23, 0.05), 0 6px 20px rgba(30, 27, 23, 0.04);
+  --shadow-die: 0 2px 0 #c6b9a3, 0 4px 10px rgba(30, 27, 23, 0.1);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--bg);
+  background-image: radial-gradient(rgba(30, 27, 23, 0.04) 1px, transparent 0);
+  background-size: 20px 20px;
+  color: var(--ink);
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+.app-shell {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 28px 20px 56px;
+}
+
+body.is-embedded .app-shell {
+  padding: 14px 12px 24px;
+}
+
+body.is-embedded .app-header {
+  padding-bottom: 14px;
+  margin-bottom: 16px;
+}
+
+.popout-link {
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+}
+
+.popout-link[hidden],
+.storage-notice[hidden] {
+  display: none;
+}
+
+.storage-notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 16px;
+  padding: 9px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--ochre-soft);
+  border: 1px solid rgba(176, 115, 24, 0.35);
+  font-size: 0.78rem;
+  color: #7c4f0d;
+}
+
+.storage-notice a {
+  color: var(--ink);
+  font-weight: 700;
+  text-decoration: underline;
+  white-space: nowrap;
+}
+
+/* Header */
+.app-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 20px;
+  margin-bottom: 24px;
+  border-bottom: 1px solid var(--border);
+}
+
+.app-title {
+  margin: 0;
+  font-family: 'Fraunces', Georgia, serif;
+  font-size: clamp(1.6rem, 3vw, 2.1rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+
+.app-subtitle {
+  margin: 4px 0 0;
+  font-size: 0.92rem;
+  color: var(--ink-muted);
+}
+
+.shortcut-hint {
+  font-size: 0.8rem;
+  color: var(--ink-subtle);
+}
+
+.shortcut-hint kbd {
+  display: inline-block;
+  padding: 2px 6px;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 0.75rem;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-bottom-width: 2px;
+  border-radius: 4px;
+  color: var(--ink);
+}
+
+/* Top visualizer roll button (70%) + Add Ki Die button (30%) */
+.visualizer-roll-bar {
+  margin-top: 14px;
+  display: grid;
+  grid-template-columns: 7fr 3fr;
+  gap: 10px;
+  align-items: stretch;
+}
+
+.btn-ki {
+  height: 44px;
+  padding: 0 12px;
+  border: 1.5px solid var(--ochre);
+  border-radius: var(--radius-md);
+  background: var(--ochre-soft);
+  color: #7c4f0d;
+  font-size: 0.88rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  cursor: pointer;
+  box-shadow: 0 2px 0 #c79a4b;
+  transition: transform 0.1s ease, background-color 0.14s ease, box-shadow 0.14s ease, opacity 0.14s ease;
+  white-space: nowrap;
+  width: 100%;
+}
+
+.btn-ki:hover:not(:disabled) {
+  background: #f3e2bf;
+}
+
+.btn-ki:active:not(:disabled) {
+  transform: translateY(1px);
+  box-shadow: 0 1px 0 #c79a4b;
+}
+
+.btn-ki:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+.settings-columns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  align-items: start;
+}
+
+@media (max-width: 820px) {
+  .settings-columns {
+    grid-template-columns: 1fr;
+  }
+}
+
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+  padding: 20px;
+}
+
+.stack-lg {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.section-heading {
+  margin: 0 0 12px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--ink-muted);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+/* Roll Bar */
+.roll-controls-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  align-items: start;
+}
+
+@media (max-width: 520px) {
+  .roll-controls-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.field-label {
+  display: block;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--ink-muted);
+  margin-bottom: 6px;
+}
+
+.stepper {
+  display: flex;
+  align-items: stretch;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  background: #ffffff;
+  overflow: hidden;
+  height: 44px;
+}
+
+.stepper button {
+  width: 40px;
+  border: none;
+  background: transparent;
+  color: var(--ink);
+  font-size: 1.15rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.14s ease;
+}
+
+.stepper button:hover {
+  background: var(--bg);
+}
+
+.stepper button:active {
+  background: var(--tray);
+}
+
+.stepper input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  border-left: 1px solid var(--border);
+  border-right: 1px solid var(--border);
+  text-align: center;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--ink);
+  background: transparent;
+}
+
+.stepper input:focus {
+  outline: none;
+  background: #fffdf7;
+}
+
+.quick-picks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.chip-btn {
+  padding: 4px 9px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--bg);
+  color: var(--ink-muted);
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 0.76rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+
+.chip-btn:hover {
+  border-color: var(--border-strong);
+  color: var(--ink);
+  background: #ffffff;
+}
+
+.chip-btn.is-active {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: #ffffff;
+}
+
+.btn-roll {
+  height: 44px;
+  padding: 0 26px;
+  border: none;
+  border-radius: var(--radius-md);
+  background: var(--crimson);
+  color: #ffffff;
+  font-size: 0.96rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  cursor: pointer;
+  box-shadow: 0 2px 0 #7a2317, 0 4px 12px rgba(181, 56, 39, 0.24);
+  transition: transform 0.1s ease, background-color 0.14s ease, box-shadow 0.14s ease;
+  white-space: nowrap;
+  width: 100%;
+}
+
+.btn-roll:hover {
+  background: var(--crimson-hover);
+}
+
+.btn-roll:active {
+  transform: translateY(1px);
+  box-shadow: 0 1px 0 #7a2317;
+}
+
+/* Result Banner & Dice Tray */
+.result-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 16px;
+}
+
+.result-readout {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+}
+
+.result-number {
+  font-family: 'Fraunces', Georgia, serif;
+  font-size: clamp(2.5rem, 5vw, 3.3rem);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.result-unit {
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--ink-muted);
+}
+
+.result-breakdown {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 0.82rem;
+  color: var(--ink-muted);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 6px 10px;
+}
+
+.header-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.speed-group {
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.speed-group button {
+  border: none;
+  border-radius: 5px;
+  padding: 4px 8px;
+  background: transparent;
+  color: var(--ink-muted);
+  font-size: 0.74rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+
+.speed-group button:hover {
+  color: var(--ink);
+}
+
+.speed-group button.is-active {
+  background: var(--ink);
+  color: #ffffff;
+}
+
+.btn-roll.is-skipping {
+  background: var(--ink);
+  box-shadow: 0 2px 0 #000000, 0 4px 12px rgba(30, 27, 23, 0.22);
+}
+
+.btn-roll.is-skipping:hover {
+  background: #332e28;
+}
+
+@keyframes totalPop {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.12); }
+  100% { transform: scale(1); }
+}
+
+.result-number.is-ticking {
+  color: var(--ink-muted);
+}
+
+.result-number.is-final-pop {
+  animation: totalPop 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.alerts-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.alerts-list:empty {
+  display: none;
+}
+
+@keyframes alertSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.rule-alert {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: var(--radius-sm);
+  font-size: 0.8rem;
+  font-weight: 600;
+  animation: alertSlideIn 0.22s ease both;
+}
+
+.rule-alert.severity-danger {
+  background: var(--crimson-soft);
+  color: var(--crimson);
+}
+
+.rule-alert.severity-warning {
+  background: var(--ochre-soft);
+  color: #8c590f;
+}
+
+.rule-alert.severity-success {
+  background: var(--sage-soft);
+  color: var(--sage);
+}
+
+.rule-alert.severity-info {
+  background: var(--bg);
+  color: var(--ink-muted);
+  border: 1px solid var(--border);
+}
+
+/* Tactile Dice Tray */
+.dice-tray {
+  min-height: 148px;
+  background: var(--tray);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: inset 0 2px 6px var(--tray-inset);
+  padding: 18px 16px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+@keyframes trayGlitchShake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-4px); }
+  40% { transform: translateX(4px); }
+  60% { transform: translateX(-3px); }
+  80% { transform: translateX(2px); }
+}
+
+.dice-tray.is-glitch-shake {
+  animation: trayGlitchShake 0.34s ease;
+}
+
+.tray-empty {
+  width: 100%;
+  min-height: 106px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  color: var(--ink-subtle);
+  font-size: 0.9rem;
+}
+
+.die-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 9px 6px;
+  border-radius: 11px;
+  background: rgba(255, 253, 249, 0.45);
+  border: 1px solid rgba(191, 178, 157, 0.55);
+  transition: background-color 0.25s ease, border-color 0.25s ease;
+}
+
+.die-group.is-exploded-chain {
+  background: rgba(247, 228, 224, 0.58);
+  border-color: rgba(181, 56, 39, 0.32);
+}
+
+.die-group.is-ki-group {
+  background: rgba(248, 238, 217, 0.78);
+  border-color: rgba(176, 115, 24, 0.48);
+}
+
+@keyframes arrowPop {
+  from {
+    opacity: 0;
+    transform: translateX(-4px) scale(0.7);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+}
+
+.chain-arrow {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--crimson);
+  user-select: none;
+  animation: arrowPop 0.2s ease both;
+}
+
+.die-unit {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+}
+
+/* True 3D CSS Cube */
+.die-scene {
+  width: 52px;
+  height: 52px;
+  perspective: 280px;
+  position: relative;
+}
+
+.die-shadow {
+  position: absolute;
+  left: 5px;
+  right: 5px;
+  bottom: -6px;
+  height: 10px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(30, 27, 23, 0.26) 0%, rgba(30, 27, 23, 0) 72%);
+  transform: scale(0.95);
+  opacity: 0.9;
+  transition: transform 0.28s ease, opacity 0.28s ease;
+  pointer-events: none;
+}
+
+.die-scene.is-rolling .die-shadow {
+  transform: scale(0.58);
+  opacity: 0.38;
+}
+
+@keyframes burstRing {
+  0% {
+    opacity: 0.95;
+    transform: scale(0.7);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.75);
+  }
+}
+
+.die-burst {
+  position: absolute;
+  inset: -4px;
+  border-radius: 14px;
+  border: 2.5px solid var(--crimson);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.die-scene.is-bursting .die-burst {
+  animation: burstRing 0.48s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes dieSettle {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.07, 0.94); }
+  100% { transform: scale(1); }
+}
+
+.die-scene.is-settled {
+  animation: dieSettle 0.22s ease;
+}
+
+@keyframes dieRerollShake {
+  0%, 100% { transform: translateX(0) rotate(0deg); }
+  25% { transform: translateX(-4px) rotate(-5deg); }
+  50% { transform: translateX(4px) rotate(5deg); }
+  75% { transform: translateX(-3px) rotate(-3deg); }
+}
+
+.die-scene.is-reroll-shake {
+  animation: dieRerollShake 0.26s ease;
+}
+
+.die-cube-3d {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  transform-style: preserve-3d;
+  transition: transform var(--roll-ms, 440ms) cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: transform;
+}
+
+.die-face {
+  position: absolute;
+  inset: 0;
+  border-radius: 9px;
+  background: var(--die-bg);
+  border: 1.5px solid var(--die-border);
+  box-shadow: inset 0 0 8px rgba(30, 27, 23, 0.06);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.die-face.face-1 { transform: rotateY(0deg) translateZ(26px); background: #fffdf9; }
+.die-face.face-6 { transform: rotateY(180deg) translateZ(26px); background: #fdf9f1; }
+.die-face.face-2 { transform: rotateY(90deg) translateZ(26px); background: #f3ede1; }
+.die-face.face-5 { transform: rotateY(-90deg) translateZ(26px); background: #f6f0e5; }
+.die-face.face-3 { transform: rotateX(90deg) translateZ(26px); background: #ffffff; }
+.die-face.face-4 { transform: rotateX(-90deg) translateZ(26px); background: #ece4d5; }
+
+.die-scene.is-success .die-face.is-landed {
+  border-color: var(--sage);
+  background: #f2faf5;
+}
+
+.die-scene.is-exploded-trigger .die-face.is-landed {
+  border-color: var(--crimson);
+  background: #fff5f3;
+}
+
+.die-scene.is-bonus .die-face.is-landed {
+  border-style: dashed;
+  border-color: var(--crimson);
+}
+
+.die-svg {
+  width: 38px;
+  height: 38px;
+  display: block;
+}
+
+.die-pip {
+  fill: var(--die-pip);
+}
+
+.die-scene.is-success .die-face.is-landed .die-pip {
+  fill: var(--sage);
+}
+
+.die-scene.is-exploded-trigger .die-face.is-landed .die-pip {
+  fill: var(--crimson);
+}
+
+.die-meta {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 0.68rem;
+  font-weight: 600;
+  color: var(--ink-muted);
+  line-height: 1.1;
+  text-align: center;
+  min-height: 12px;
+  max-width: 68px;
+  transition: opacity 0.18s ease;
+}
+
+.die-meta.is-crimson {
+  color: var(--crimson);
+}
+
+.die-meta.is-ochre {
+  color: #8c590f;
+}
+
+.die-meta.is-sage {
+  color: var(--sage);
+}
+
+/* Segmented Controls & Settings */
+.settings-group {
+  padding-bottom: 16px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid var(--border);
+}
+
+.settings-group:last-child {
+  padding-bottom: 0;
+  margin-bottom: 0;
+  border-bottom: none;
+}
+
+.segmented {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 4px;
+}
+
+.segmented.cols-2 {
+  grid-template-columns: repeat(2, 1fr);
+}
+
+.segmented button {
+  border: none;
+  border-radius: 7px;
+  padding: 8px 6px;
+  background: transparent;
+  color: var(--ink-muted);
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+
+.segmented button:hover {
+  color: var(--ink);
+}
+
+.segmented button.is-active {
+  background: #ffffff;
+  color: var(--ink);
+  box-shadow: 0 1px 3px rgba(30, 27, 23, 0.1);
+}
+
+.mode-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.mode-pill {
+  padding: 6px 11px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--ink-muted);
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+
+.mode-pill:hover {
+  border-color: var(--border-strong);
+  color: var(--ink);
+}
+
+.mode-pill.is-active {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: #ffffff;
+}
+
+.sub-control {
+  margin-top: 10px;
+  padding: 10px 12px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 0.82rem;
+}
+
+.sub-control[hidden] {
+  display: none;
+}
+
+.mode-caption {
+  margin: 8px 0 0;
+  font-size: 0.78rem;
+  color: var(--ink-subtle);
+}
+
+/* Toggle Switches */
+.toggle-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 0;
+}
+
+.toggle-row + .toggle-row {
+  border-top: 1px solid rgba(216, 206, 189, 0.6);
+}
+
+.toggle-row.is-mode-inactive .toggle-title,
+.toggle-row.is-mode-inactive .toggle-desc {
+  opacity: 0.62;
+}
+
+.toggle-title {
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--ink);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.rule-mode-pill {
+  font-size: 0.68rem;
+  font-weight: 600;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  color: var(--ink-muted);
+}
+
+.rule-mode-pill.is-active {
+  background: var(--sage-soft);
+  border-color: rgba(43, 106, 78, 0.3);
+  color: var(--sage);
+}
+
+.rule-x-stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--ink-muted);
+}
+
+.rule-x-box {
+  display: inline-flex;
+  align-items: stretch;
+  height: 26px;
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
+  background: #ffffff;
+  overflow: hidden;
+}
+
+.rule-x-box button {
+  width: 24px;
+  border: none;
+  background: transparent;
+  color: var(--ink);
+  font-size: 0.86rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.rule-x-box button:hover {
+  background: var(--bg);
+}
+
+.rule-x-box input {
+  width: 34px;
+  border: none;
+  border-left: 1px solid var(--border);
+  border-right: 1px solid var(--border);
+  text-align: center;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--ink);
+  background: transparent;
+}
+
+.toggle-desc {
+  font-size: 0.76rem;
+  color: var(--ink-subtle);
+  margin-top: 2px;
+}
+
+.switch {
+  position: relative;
+  display: inline-block;
+  width: 40px;
+  height: 22px;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.switch input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.switch-slider {
+  position: absolute;
+  inset: 0;
+  background: var(--border-strong);
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background-color 0.16s ease;
+}
+
+.switch-slider::before {
+  content: '';
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  left: 3px;
+  top: 3px;
+  background: #ffffff;
+  border-radius: 50%;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+  transition: transform 0.16s ease;
+}
+
+.switch input:checked + .switch-slider {
+  background: var(--crimson);
+}
+
+.switch input:checked + .switch-slider::before {
+  transform: translateX(18px);
+}
+
+.switch input:focus-visible + .switch-slider {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+/* Custom Number Rule Builder */
+.btn-subtle {
+  padding: 5px 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 0.76rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.14s ease;
+}
+
+.btn-subtle:hover {
+  background: var(--bg);
+}
+
+.btn-danger-link {
+  border: none;
+  background: transparent;
+  color: var(--ink-subtle);
+  font-size: 0.75rem;
+  cursor: pointer;
+  padding: 2px 4px;
+}
+
+.btn-danger-link:hover {
+  color: var(--crimson);
+}
+
+.custom-rule-form {
+  margin-top: 12px;
+  padding: 12px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  display: grid;
+  gap: 10px;
+}
+
+.custom-rule-form[hidden] {
+  display: none;
+}
+
+.form-row-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.face-picker {
+  display: flex;
+  gap: 6px;
+}
+
+.face-check {
+  flex: 1;
+  height: 32px;
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
+  background: #ffffff;
+  color: var(--ink);
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 0.84rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.face-check.is-selected {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: #ffffff;
+}
+
+.text-input,
+.select-input {
+  width: 100%;
+  height: 34px;
+  padding: 0 9px;
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
+  background: #ffffff;
+  color: var(--ink);
+  font-size: 0.82rem;
+  font-family: inherit;
+}
+
+/* History Log */
+.history-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 290px;
+  overflow-y: auto;
+}
+
+.history-empty {
+  font-size: 0.84rem;
+  color: var(--ink-subtle);
+  padding: 12px 0;
+}
+
+.history-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+
+.history-left {
+  min-width: 0;
+}
+
+.history-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.75rem;
+  color: var(--ink-muted);
+}
+
+.history-badge {
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.history-dice-str {
+  margin-top: 3px;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 0.78rem;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.history-score {
+  font-family: 'Fraunces', Georgia, serif;
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: var(--ink);
+  flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+  </style>
+</head>
+<body>
+  <main class="app-shell">
+    <header class="app-header">
+      <div>
+        <h1 class="app-title">d6 Tabletop Roller</h1>
+        <p class="app-subtitle">Multi-mode d6 engine with exploding dice &amp; pluggable number rules</p>
+      </div>
+      <div class="header-controls">
+        <div class="speed-group" id="speed-group" role="radiogroup" aria-label="Roll animation speed">
+          <button type="button" data-speed="dramatic" class="is-active" aria-checked="true">Dramatic</button>
+          <button type="button" data-speed="snappy" aria-checked="false">Snappy</button>
+          <button type="button" data-speed="instant" aria-checked="false">Instant</button>
+        </div>
+        <button type="button" id="sound-toggle-btn" class="btn-subtle" aria-pressed="true" title="Toggle synthesized dice sounds">
+          Sound: On
+        </button>
+        <a id="popout-link" class="btn-subtle popout-link" target="_blank" rel="noopener" hidden title="Open full-screen in a new tab">
+          Pop Out ↗
+        </a>
+        <div class="shortcut-hint"><kbd>Space</kbd> roll / skip</div>
+      </div>
+    </header>
+
+    <div id="storage-notice" class="storage-notice" role="status" hidden>
+      <span>Browser privacy settings blocked local saving in this embed — your rolls stay private for this session.</span>
+      <a id="storage-notice-popout" target="_blank" rel="noopener">Open in new tab to save ↗</a>
+    </div>
+
+    <div class="stack-lg">
+      <!-- Top: Dice Visualizer + Roll Button right beneath -->
+      <section class="panel" aria-label="Roll result and dice tray" aria-live="polite">
+        <div class="result-header">
+          <div class="result-readout">
+            <span id="result-number" class="result-number">—</span>
+            <span id="result-unit" class="result-unit">Ready to roll</span>
+          </div>
+          <div id="result-breakdown" class="result-breakdown">3d6e · Sum · Expertise</div>
+        </div>
+
+        <div id="alerts-list" class="alerts-list"></div>
+
+        <div id="dice-tray" class="dice-tray">
+          <div class="tray-empty">Click Roll or press Space to toss your d6 pool.</div>
+        </div>
+
+        <div class="visualizer-roll-bar">
+          <button type="button" id="roll-button" class="btn-roll">Roll 3d6e</button>
+          <button type="button" id="add-ki-button" class="btn-ki" disabled title="Roll first to add a Ki Die">
+            Add Ki Die
+          </button>
+        </div>
+      </section>
+
+      <!-- Middle: Two-column Settings & Rules -->
+      <div class="settings-columns">
+        <!-- Left: Dice Count, Flat Modifier, Evaluation Mode, Exploding Dice -->
+        <section class="panel" aria-label="Dice pool and roll modes">
+          <div class="settings-group">
+            <div class="roll-controls-grid">
+              <div>
+                <label class="field-label" for="dice-count-input">Number of d6</label>
+                <div class="stepper">
+                  <button type="button" id="dice-dec" aria-label="Decrease dice count">−</button>
+                  <input
+                    id="dice-count-input"
+                    type="number"
+                    min="1"
+                    max="100"
+                    value="3"
+                    inputmode="numeric"
+                  />
+                  <button type="button" id="dice-inc" aria-label="Increase dice count">+</button>
+                </div>
+                <div class="quick-picks" id="dice-presets" aria-label="Quick dice counts">
+                  <button type="button" class="chip-btn" data-count="1">1d6</button>
+                  <button type="button" class="chip-btn" data-count="2">2d6</button>
+                  <button type="button" class="chip-btn is-active" data-count="3">3d6</button>
+                  <button type="button" class="chip-btn" data-count="4">4d6</button>
+                  <button type="button" class="chip-btn" data-count="6">6d6</button>
+                  <button type="button" class="chip-btn" data-count="8">8d6</button>
+                </div>
+              </div>
+
+              <div>
+                <label class="field-label" for="modifier-input">Flat Modifier</label>
+                <div class="stepper">
+                  <button type="button" id="mod-dec" aria-label="Decrease modifier">−</button>
+                  <input
+                    id="modifier-input"
+                    type="number"
+                    min="-999"
+                    max="999"
+                    value="0"
+                    inputmode="numeric"
+                  />
+                  <button type="button" id="mod-inc" aria-label="Increase modifier">+</button>
+                </div>
+                <div class="quick-picks" id="mod-presets" aria-label="Quick modifiers">
+                  <button type="button" class="chip-btn" data-mod="-2">-2</button>
+                  <button type="button" class="chip-btn" data-mod="-1">-1</button>
+                  <button type="button" class="chip-btn is-active" data-mod="0">0</button>
+                  <button type="button" class="chip-btn" data-mod="1">+1</button>
+                  <button type="button" class="chip-btn" data-mod="2">+2</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Evaluation Mode -->
+          <div class="settings-group">
+            <h2 class="section-heading">1. Evaluation Mode</h2>
+            <div class="segmented cols-2" id="eval-mode-group" role="radiogroup" aria-label="Evaluation Mode">
+              <button type="button" data-eval="sum" class="is-active" aria-checked="true">Sum Total</button>
+              <button type="button" data-eval="pool" aria-checked="false">Success Pool</button>
+            </div>
+
+            <div id="pool-threshold-row" class="sub-control" hidden>
+              <span>Success on</span>
+              <div class="quick-picks" style="margin-top: 0;" id="threshold-picks">
+                <button type="button" class="chip-btn" data-threshold="1">1+</button>
+                <button type="button" class="chip-btn" data-threshold="2">2+</button>
+                <button type="button" class="chip-btn" data-threshold="3">3+</button>
+                <button type="button" class="chip-btn" data-threshold="4">4+</button>
+                <button type="button" class="chip-btn is-active" data-threshold="5">5+</button>
+                <button type="button" class="chip-btn" data-threshold="6">6</button>
+              </div>
+            </div>
+
+            <p id="eval-caption" class="mode-caption">Adds all rolled dice together plus your flat modifier.</p>
+          </div>
+
+          <!-- Exploding Dice Mode -->
+          <div class="settings-group">
+            <div class="section-heading">
+              <span>2. Exploding Dice</span>
+              <label class="switch" title="Toggle exploding dice on or off">
+                <input type="checkbox" id="explode-master-toggle" checked />
+                <span class="switch-slider"></span>
+              </label>
+            </div>
+
+            <div class="segmented" id="explode-mode-group" role="radiogroup" aria-label="Exploding dice mode">
+              <button type="button" data-explode="proficiency" aria-checked="false">Proficiency</button>
+              <button type="button" data-explode="expertise" class="is-active" aria-checked="true">Expertise</button>
+              <button type="button" data-explode="mastery" aria-checked="false">Mastery</button>
+            </div>
+
+            <p id="explode-caption" class="mode-caption">
+              Expertise: every 6 spawns another d6 and keeps chaining on further 6s.
+            </p>
+          </div>
+        </section>
+
+        <!-- Right: Special Number Rules -->
+        <aside class="panel" aria-label="Special number rules">
+          <div class="settings-group">
+            <div class="section-heading">
+              <span>3. Special Number Rules</span>
+              <button type="button" id="toggle-rule-builder-btn" class="btn-subtle">+ Add Rule</button>
+            </div>
+
+            <div id="rules-list"></div>
+
+            <form id="custom-rule-form" class="custom-rule-form" hidden>
+              <div>
+                <label class="field-label" for="rule-name-input">Rule Name</label>
+                <input
+                  id="rule-name-input"
+                  class="text-input"
+                  type="text"
+                  placeholder="e.g., Lucky 3s or Fumble on 2"
+                  required
+                />
+              </div>
+
+              <div>
+                <span class="field-label">Trigger on Face(s)</span>
+                <div class="face-picker" id="rule-face-picker">
+                  <button type="button" class="face-check is-selected" data-face="1">1</button>
+                  <button type="button" class="face-check" data-face="2">2</button>
+                  <button type="button" class="face-check" data-face="3">3</button>
+                  <button type="button" class="face-check" data-face="4">4</button>
+                  <button type="button" class="face-check" data-face="5">5</button>
+                  <button type="button" class="face-check" data-face="6">6</button>
+                </div>
+              </div>
+
+              <div class="form-row-2">
+                <div>
+                  <label class="field-label" for="rule-effect-select">Effect</label>
+                  <select id="rule-effect-select" class="select-input">
+                    <option value="flag_alert">Flag / Tag Alert</option>
+                    <option value="add_result">Add (+Amount)</option>
+                    <option value="subtract_result">Subtract (-Amount)</option>
+                    <option value="reroll_once">Reroll Once</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="field-label" for="rule-amount-input">Amount / Min</label>
+                  <input
+                    id="rule-amount-input"
+                    class="text-input"
+                    type="number"
+                    min="1"
+                    max="20"
+                    value="1"
+                  />
+                </div>
+              </div>
+
+              <div class="form-row-2">
+                <div>
+                  <label class="field-label" for="rule-scope-select">Applies To</label>
+                  <select id="rule-scope-select" class="select-input">
+                    <option value="all">All rolled dice</option>
+                    <option value="initial">Initial dice only</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="field-label" for="rule-tag-input">Badge Label</label>
+                  <input
+                    id="rule-tag-input"
+                    class="text-input"
+                    type="text"
+                    placeholder="Trigger"
+                  />
+                </div>
+              </div>
+
+              <div style="display: flex; gap: 8px; justify-content: flex-end;">
+                <button type="button" id="cancel-rule-btn" class="btn-subtle">Cancel</button>
+                <button type="submit" class="btn-subtle" style="background: var(--ink); color: #fff; border-color: var(--ink);">
+                  Save Rule
+                </button>
+              </div>
+            </form>
+          </div>
+        </aside>
+      </div>
+
+      <!-- Very Bottom: Roll History -->
+      <section class="panel" aria-label="Roll history">
+        <div class="section-heading">
+          <span>Roll History</span>
+          <button type="button" id="clear-history-btn" class="btn-subtle">Clear</button>
+        </div>
+        <ul id="history-list" class="history-list">
+          <li class="history-empty">No rolls logged yet.</li>
+        </ul>
+      </section>
+    </div>
+  </main>
+
+  <script>
+(() => {
+/* === roller.js === */
+
+/**
+ * Core d6 TTRPG Dice Engine
+ * -------------------------
+ * Pure, zero-dependency ES module designed to be dropped into any website
+ * (Vanilla JS, Web Components, React, Vue, Svelte, or Node).
+ *
+ * Architecture:
+ *   1. Cryptographically unbiased d6 RNG (with optional injectable RNG for tests)
+ *   2. Multi-mode exploding dice (off, chain, single, wild, compound)
+ *   3. Multi-mode evaluation (sum, pool, keepHighest) + flat modifier
+ *   4. Pluggable Special Number Rules registry for 1s and any future face-specific rules
+ */
+
+const EVAL_MODES = Object.freeze({
+  SUM: 'sum',
+  POOL: 'pool',
+});
+
+const EXPLODE_MODES = Object.freeze({
+  OFF: 'off',
+  PROFICIENCY: 'proficiency',
+  EXPERTISE: 'expertise',
+  MASTERY: 'mastery',
+});
+
+const RULE_EFFECTS = Object.freeze({
+  SUBTRACT_RESULT: 'subtract_result',
+  ADD_RESULT: 'add_result',
+  REROLL_ONCE: 'reroll_once',
+  FLAG_ALERT: 'flag_alert',
+  CUSTOM: 'custom',
+});
+
+/**
+ * Starter special number rules.
+ * Add your own TTRPG rules here—or register them at runtime via `createNumberRule`—
+ * using either built-in `effect` types or a `custom` `apply(context)` hook.
+ */
+const BUILTIN_NUMBER_RULES = [
+  {
+    id: 'ones-cancel',
+    name: '1s Subtract (-1)',
+    description: 'Each 1 subtracts 1 from the final total (or cancels 1 success in Pool mode).',
+    triggerFaces: [1],
+    scope: 'all',
+    effect: RULE_EFFECTS.SUBTRACT_RESULT,
+    amount: 1,
+    tag: 'Penalty',
+    enabled: false,
+  },
+  {
+    id: 'ones-glitch',
+    name: 'Glitch / Botch on 1s',
+    description: 'Flags a Glitch when half or more initial dice show 1 (Critical Glitch on 0 successes or all 1s).',
+    triggerFaces: [1],
+    scope: 'initial',
+    effect: RULE_EFFECTS.FLAG_ALERT,
+    thresholdMode: 'half_pool',
+    minCount: 1,
+    tag: 'Glitch',
+    enabled: false,
+  },
+  {
+    id: 'ones-reroll',
+    name: 'Reroll 1s Once',
+    description: 'Automatically rerolls any initial 1 once, keeping the new result.',
+    triggerFaces: [1],
+    scope: 'initial',
+    effect: RULE_EFFECTS.REROLL_ONCE,
+    tag: 'Rerolled',
+    enabled: false,
+  },
+  {
+    id: 'sustained-x',
+    name: 'Sustained X',
+    description: 'While in Success Pool mode, adds X bonus successes for each 6 rolled.',
+    triggerFaces: [6],
+    scope: 'all',
+    onlyEvalModes: [EVAL_MODES.POOL],
+    effect: RULE_EFFECTS.ADD_RESULT,
+    amount: 1,
+    configurableAmount: true,
+    tag: 'Sustained',
+    enabled: false,
+  },
+];
+
+const DEFAULT_SETTINGS = Object.freeze({
+  diceCount: 3,
+  evalMode: EVAL_MODES.SUM,
+  explodeMode: EXPLODE_MODES.EXPERTISE,
+  maxExplosionsPerDie: 50,
+  successThreshold: 5,
+  modifier: 0,
+  allowNegativeSuccesses: false,
+  numberRules: BUILTIN_NUMBER_RULES,
+});
+
+/**
+ * Helper for creating a new special number rule cleanly.
+ * Supports built-in effects or a custom `apply({ dice, flatRolls, settings, result, matches })` hook.
+ */
+function createNumberRule({
+  id,
+  name,
+  description = '',
+  triggerFaces = [1],
+  scope = 'all',
+  onlyEvalModes = null,
+  effect = RULE_EFFECTS.FLAG_ALERT,
+  amount = 1,
+  configurableAmount = false,
+  minCount = 1,
+  thresholdMode = 'min_count',
+  tag = 'Trigger',
+  enabled = true,
+  apply = null,
+}) {
+  const faces = Array.isArray(triggerFaces)
+    ? triggerFaces.map(Number).filter((n) => Number.isInteger(n) && n >= 1 && n <= 6)
+    : [Number(triggerFaces)].filter((n) => Number.isInteger(n) && n >= 1 && n <= 6);
+
+  return {
+    id: id || `rule-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+    name: name || `On ${faces.join(', ')}`,
+    description,
+    triggerFaces: faces.length ? faces : [1],
+    scope: scope === 'initial' ? 'initial' : 'all',
+    ...(Array.isArray(onlyEvalModes) && onlyEvalModes.length ? { onlyEvalModes } : {}),
+    effect,
+    amount: Number(amount) || 0,
+    ...(configurableAmount ? { configurableAmount: true } : {}),
+    minCount: Math.max(1, Number(minCount) || 1),
+    thresholdMode,
+    tag,
+    enabled: Boolean(enabled),
+    ...(typeof apply === 'function' ? { apply } : {}),
+  };
+}
+
+/**
+ * Cryptographically unbiased d6 roll using rejection sampling.
+ * 252 is the largest multiple of 6 below 256 (42 * 6 = 252), avoiding modulo bias.
+ */
+function rollD6() {
+  if (typeof globalThis.crypto !== 'undefined' && typeof globalThis.crypto.getRandomValues === 'function') {
+    const buf = new Uint8Array(1);
+    while (true) {
+      globalThis.crypto.getRandomValues(buf);
+      if (buf[0] < 252) {
+        return (buf[0] % 6) + 1;
+      }
+    }
+  }
+  return Math.floor(Math.random() * 6) + 1;
+}
+
+function clampInt(value, min, max, fallback) {
+  const n = Number.parseInt(value, 10);
+  if (Number.isNaN(n)) return fallback;
+  return Math.min(max, Math.max(min, n));
+}
+
+function canDieExplode(explodeMode) {
+  return explodeMode !== EXPLODE_MODES.OFF;
+}
+
+function maxExplosionsForMode(explodeMode, maxPerDie) {
+  if (explodeMode === EXPLODE_MODES.OFF) return 0;
+  if (explodeMode === EXPLODE_MODES.PROFICIENCY) return 1;
+  return maxPerDie;
+}
+
+function explodeThresholdForMode(explodeMode, explicitExplodeOn) {
+  if (explodeMode === EXPLODE_MODES.MASTERY) return 5;
+  if (explicitExplodeOn !== undefined && explicitExplodeOn !== null) {
+    return clampInt(explicitExplodeOn, 2, 6, 6);
+  }
+  return 6;
+}
+
+function getActiveRules(numberRules, evalMode) {
+  return (Array.isArray(numberRules) ? numberRules : BUILTIN_NUMBER_RULES).filter((r) => {
+    if (!r || !r.enabled) return false;
+    if (Array.isArray(r.onlyEvalModes) && r.onlyEvalModes.length > 0) {
+      return r.onlyEvalModes.includes(evalMode);
+    }
+    return true;
+  });
+}
+
+function rollSingleDie({ dieIndex, explodeMode, explodeOn, maxExplosions, rerollRules, rng, isKiDie = false }) {
+  let initialFace = rng();
+  let rerolledFrom = null;
+
+  const matchingReroll = rerollRules.find((rule) => rule.triggerFaces.includes(initialFace));
+  if (matchingReroll) {
+    rerolledFrom = initialFace;
+    initialFace = rng();
+  }
+
+  const rolls = [
+    {
+      dieIndex,
+      stepIndex: 0,
+      face: initialFace,
+      isInitial: true,
+      isExploded: false,
+      isKiDie,
+      rerolledFrom,
+      rerollTag: rerolledFrom !== null ? (matchingReroll.tag || 'Rerolled') : null,
+      tags: rerolledFrom !== null ? [matchingReroll.tag || 'Rerolled'] : [],
+    },
+  ];
+
+  const explodes = canDieExplode(explodeMode);
+  let lastFace = initialFace;
+  let explosions = 0;
+
+  while (explodes && lastFace >= explodeOn && explosions < maxExplosions) {
+    explosions += 1;
+    let nextFace = rng();
+    let bonusRerolledFrom = null;
+
+    const bonusReroll = rerollRules.find(
+      (rule) => rule.scope === 'all' && rule.triggerFaces.includes(nextFace)
+    );
+    if (bonusReroll) {
+      bonusRerolledFrom = nextFace;
+      nextFace = rng();
+    }
+
+    rolls.push({
+      dieIndex,
+      stepIndex: explosions,
+      face: nextFace,
+      isInitial: false,
+      isExploded: true,
+      isKiDie,
+      rerolledFrom: bonusRerolledFrom,
+      rerollTag: bonusRerolledFrom !== null ? (bonusReroll.tag || 'Rerolled') : null,
+      tags: bonusRerolledFrom !== null ? [bonusReroll.tag || 'Rerolled'] : [],
+    });
+
+    lastFace = nextFace;
+  }
+
+  const chainTotal = rolls.reduce((acc, r) => acc + r.face, 0);
+  return {
+    index: dieIndex,
+    isKiDie,
+    explodeMode,
+    explodeOn,
+    rolls,
+    initialFace,
+    rerolledFrom,
+    explosionCount: explosions,
+    chainTotal,
+    kept: true,
+    tags: [],
+  };
+}
+
+function evaluateDicePool(dice, settings, activeRules, existingMeta = null) {
+  const flatRolls = [];
+  for (const die of dice) {
+    for (const roll of die.rolls) {
+      // Reset post-roll tags (preserving any pre-roll reroll tag) so re-evaluation after adding Ki Dice stays exact
+      roll.tags = roll.rerollTag ? [roll.rerollTag] : [];
+      roll.isSuccess = false;
+      flatRolls.push(roll);
+    }
+  }
+
+  // Core Mode Evaluation (before special rule adjustments and flat modifier)
+  let baseValue = 0;
+  let successCount = 0;
+
+  if (settings.evalMode === EVAL_MODES.SUM) {
+    baseValue = flatRolls.reduce((acc, r) => acc + r.face, 0);
+  } else if (settings.evalMode === EVAL_MODES.POOL) {
+    for (const roll of flatRolls) {
+      const isSuccess = roll.face >= settings.successThreshold;
+      roll.isSuccess = isSuccess;
+      if (isSuccess) successCount += 1;
+    }
+    baseValue = successCount;
+  }
+
+  // Apply Post-Roll Special Number Rules (1s + Sustained X + any custom face triggers)
+  let ruleDelta = 0;
+  const triggeredRules = [];
+  const totalBaseDice = dice.length;
+
+  for (const rule of activeRules) {
+    const amountVal = Number(rule.amount) || 1;
+    const displayName = rule.configurableAmount
+      ? rule.name.replace(/\bX\b/, String(amountVal))
+      : rule.name;
+
+    if (rule.effect === RULE_EFFECTS.REROLL_ONCE) {
+      const rerolledMatches = flatRolls.filter((r) => r.rerolledFrom !== null && rule.triggerFaces.includes(r.rerolledFrom));
+      if (rerolledMatches.length > 0) {
+        triggeredRules.push({
+          ruleId: rule.id,
+          name: displayName,
+          tag: rule.tag || 'Rerolled',
+          effect: rule.effect,
+          matchCount: rerolledMatches.length,
+          delta: 0,
+          severity: 'info',
+          message: `${displayName}: rerolled ${rerolledMatches.length} ${rerolledMatches.length === 1 ? 'die' : 'dice'}`,
+        });
+      }
+      continue;
+    }
+
+    const candidates = rule.scope === 'initial'
+      ? flatRolls.filter((r) => r.isInitial)
+      : flatRolls;
+
+    const matches = candidates.filter((r) => rule.triggerFaces.includes(r.face));
+
+    if (matches.length === 0 && rule.effect !== RULE_EFFECTS.CUSTOM) {
+      continue;
+    }
+
+    if (rule.effect === RULE_EFFECTS.SUBTRACT_RESULT) {
+      const delta = -(matches.length * amountVal);
+      ruleDelta += delta;
+      matches.forEach((m) => m.tags.push(rule.tag || 'Penalty'));
+      triggeredRules.push({
+        ruleId: rule.id,
+        name: displayName,
+        tag: rule.tag || 'Penalty',
+        effect: rule.effect,
+        matchCount: matches.length,
+        delta,
+        severity: 'danger',
+        message: `${displayName}: ${matches.length} triggered (${delta})`,
+      });
+    } else if (rule.effect === RULE_EFFECTS.ADD_RESULT) {
+      const delta = matches.length * amountVal;
+      ruleDelta += delta;
+      matches.forEach((m) => m.tags.push(rule.tag || 'Bonus'));
+      triggeredRules.push({
+        ruleId: rule.id,
+        name: displayName,
+        tag: rule.tag || 'Bonus',
+        effect: rule.effect,
+        matchCount: matches.length,
+        delta,
+        severity: 'success',
+        message: `${displayName}: ${matches.length} triggered (+${delta})`,
+      });
+    } else if (rule.effect === RULE_EFFECTS.FLAG_ALERT) {
+      let shouldAlert = false;
+      let label = rule.tag || rule.name;
+      let severity = 'warning';
+
+      if (rule.thresholdMode === 'half_pool') {
+        const half = Math.ceil(totalBaseDice / 2);
+        shouldAlert = matches.length >= half;
+        if (shouldAlert) {
+          const allTriggered = matches.length === totalBaseDice;
+          const zeroSuccess = settings.evalMode === EVAL_MODES.POOL && baseValue === 0;
+          if (allTriggered || zeroSuccess) {
+            label = `Critical ${rule.tag || 'Glitch'}`;
+            severity = 'danger';
+          }
+        }
+      } else {
+        shouldAlert = matches.length >= (rule.minCount || 1);
+      }
+
+      if (shouldAlert) {
+        matches.forEach((m) => m.tags.push(label));
+        triggeredRules.push({
+          ruleId: rule.id,
+          name: rule.name,
+          tag: label,
+          effect: rule.effect,
+          matchCount: matches.length,
+          delta: 0,
+          severity,
+          message: `${label} (${matches.length}/${candidates.length} dice rolled ${rule.triggerFaces.join('/')})`,
+        });
+      }
+    } else if (rule.effect === RULE_EFFECTS.CUSTOM && typeof rule.apply === 'function') {
+      const customOutcome = rule.apply({
+        dice,
+        flatRolls,
+        settings,
+        baseValue,
+        matches,
+      });
+      if (customOutcome) {
+        const delta = Number(customOutcome.delta) || 0;
+        ruleDelta += delta;
+        if (customOutcome.tag) {
+          matches.forEach((m) => m.tags.push(customOutcome.tag));
+        }
+        triggeredRules.push({
+          ruleId: rule.id,
+          name: rule.name,
+          tag: customOutcome.tag || rule.tag || 'Custom',
+          effect: rule.effect,
+          matchCount: matches.length,
+          delta,
+          severity: customOutcome.severity || 'info',
+          message: customOutcome.message || `${rule.name} triggered`,
+        });
+      }
+    }
+  }
+
+  // Compute Final Value
+  let finalValue = baseValue + ruleDelta + settings.modifier;
+  if (settings.evalMode === EVAL_MODES.POOL && !settings.allowNegativeSuccesses) {
+    finalValue = Math.max(0, finalValue);
+  }
+
+  const totalExplosions = dice.reduce((acc, d) => acc + d.explosionCount, 0);
+  const kiDiceCount = dice.filter((d) => d.isKiDie).length;
+  const faceCounts = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0 };
+  for (const r of flatRolls) {
+    faceCounts[r.face] = (faceCounts[r.face] || 0) + 1;
+  }
+
+  return {
+    id: existingMeta ? existingMeta.id : `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+    timestamp: existingMeta ? existingMeta.timestamp : new Date().toISOString(),
+    settings: {
+      diceCount: settings.diceCount,
+      evalMode: settings.evalMode,
+      explodeMode: settings.explodeMode,
+      explodeOn: settings.explodeOn,
+      maxExplosionsPerDie: settings.maxExplosionsPerDie,
+      successThreshold: settings.successThreshold,
+      modifier: settings.modifier,
+      allowNegativeSuccesses: Boolean(settings.allowNegativeSuccesses),
+    },
+    dice,
+    flatRolls,
+    faceCounts,
+    kiDiceCount,
+    totalDiceRolled: flatRolls.length,
+    totalExplosions,
+    baseValue,
+    ruleDelta,
+    modifier: settings.modifier,
+    finalValue,
+    triggeredRules,
+  };
+}
+
+/**
+ * Rolls a pool of d6 dice according to the supplied settings object.
+ *
+ * @param {Partial<typeof DEFAULT_SETTINGS>} userSettings
+ * @param {{ rng?: () => number }} [options]
+ */
+function rollD6Pool(userSettings = {}, options = {}) {
+  const rng = typeof options.rng === 'function' ? options.rng : rollD6;
+  const explodeMode = userSettings.explodeMode ?? DEFAULT_SETTINGS.explodeMode;
+
+  const settings = {
+    ...DEFAULT_SETTINGS,
+    ...userSettings,
+    explodeMode,
+    diceCount: clampInt(userSettings.diceCount ?? DEFAULT_SETTINGS.diceCount, 1, 100, DEFAULT_SETTINGS.diceCount),
+    explodeOn: explodeThresholdForMode(explodeMode, userSettings.explodeOn),
+    maxExplosionsPerDie: clampInt(
+      userSettings.maxExplosionsPerDie ?? DEFAULT_SETTINGS.maxExplosionsPerDie,
+      1,
+      200,
+      50
+    ),
+    successThreshold: clampInt(
+      userSettings.successThreshold ?? DEFAULT_SETTINGS.successThreshold,
+      1,
+      6,
+      5
+    ),
+    modifier: clampInt(userSettings.modifier ?? DEFAULT_SETTINGS.modifier, -999, 999, 0),
+    numberRules: Array.isArray(userSettings.numberRules)
+      ? userSettings.numberRules
+      : BUILTIN_NUMBER_RULES,
+  };
+
+  const activeRules = getActiveRules(settings.numberRules, settings.evalMode);
+  const rerollRules = activeRules.filter((r) => r.effect === RULE_EFFECTS.REROLL_ONCE);
+  const maxExplosions = maxExplosionsForMode(settings.explodeMode, settings.maxExplosionsPerDie);
+
+  const dice = [];
+  for (let i = 0; i < settings.diceCount; i++) {
+    dice.push(
+      rollSingleDie({
+        dieIndex: i,
+        explodeMode: settings.explodeMode,
+        explodeOn: settings.explodeOn,
+        maxExplosions,
+        rerollRules,
+        rng,
+        isKiDie: false,
+      })
+    );
+  }
+
+  return evaluateDicePool(dice, settings, activeRules);
+}
+
+/**
+ * Adds a single Ki Die (d6) to an existing roll result on the tray.
+ * The Ki Die always has Expertise (unlimited chaining on 6), unless the base roll has Mastery (unlimited chaining on 5 and 6).
+ *
+ * @param {ReturnType<typeof rollD6Pool>} existingResult
+ * @param {Array<object>} [userNumberRules]
+ * @param {{ rng?: () => number }} [options]
+ */
+function addKiDieToResult(existingResult, userNumberRules = BUILTIN_NUMBER_RULES, options = {}) {
+  if (!existingResult || !existingResult.settings || !Array.isArray(existingResult.dice)) {
+    throw new Error('Cannot add a Ki Die without an existing roll result.');
+  }
+
+  const rng = typeof options.rng === 'function' ? options.rng : rollD6;
+  const baseSettings = {
+    ...DEFAULT_SETTINGS,
+    ...existingResult.settings,
+    numberRules: Array.isArray(userNumberRules) ? userNumberRules : BUILTIN_NUMBER_RULES,
+  };
+
+  const kiExplodeMode =
+    baseSettings.explodeMode === EXPLODE_MODES.MASTERY
+      ? EXPLODE_MODES.MASTERY
+      : EXPLODE_MODES.EXPERTISE;
+  const kiExplodeOn = explodeThresholdForMode(kiExplodeMode);
+  const kiMaxExplosions = maxExplosionsForMode(kiExplodeMode, baseSettings.maxExplosionsPerDie);
+
+  const activeRules = getActiveRules(baseSettings.numberRules, baseSettings.evalMode);
+  const rerollRules = activeRules.filter((r) => r.effect === RULE_EFFECTS.REROLL_ONCE);
+
+  // Clone existing dice so the original result object remains immutable
+  const clonedDice = existingResult.dice.map((d) => ({
+    ...d,
+    rolls: d.rolls.map((r) => ({ ...r, tags: [...(r.tags || [])] })),
+    tags: [...(d.tags || [])],
+  }));
+
+  const addedDie = rollSingleDie({
+    dieIndex: clonedDice.length,
+    explodeMode: kiExplodeMode,
+    explodeOn: kiExplodeOn,
+    maxExplosions: kiMaxExplosions,
+    rerollRules,
+    rng,
+    isKiDie: true,
+  });
+
+  clonedDice.push(addedDie);
+
+  const result = evaluateDicePool(clonedDice, baseSettings, activeRules, {
+    id: existingResult.id,
+    timestamp: existingResult.timestamp,
+  });
+
+  return { result, addedDie };
+}
+
+
+/* === storage.js === */
+
+/**
+ * Resilient Per-User Browser Storage Layer
+ * ----------------------------------------
+ * Runs 100% locally in each visitor's browser so multiple concurrent players
+ * on the same Google Sites page never see each other's rolls or settings.
+ *
+ * - Keeps user profile (settings + future visual customization slot) separate
+ *   from roll history so clearing history never wipes settings or themes.
+ * - Automatically detects when third-party iframe privacy settings block
+ *   localStorage (e.g., strict Safari ITP or private browsing) and falls back
+ *   gracefully to in-memory storage without crashing.
+ */
+
+const STORAGE_SCHEMA_VERSION = 1;
+
+const STORAGE_KEYS = Object.freeze({
+  PROFILE: 'ttrpg_d6_roller_profile_v1',
+  HISTORY: 'ttrpg_d6_roller_history_v1',
+  LEGACY_SETTINGS: 'ttrpg_d6_roller_settings_v1',
+});
+
+function createBrowserStorage(backend = null) {
+  const memoryStore = new Map();
+  let mode = 'memory';
+
+  const resolvedBackend = backend ?? (() => {
+    try {
+      return typeof globalThis.localStorage !== 'undefined' ? globalThis.localStorage : null;
+    } catch {
+      return null;
+    }
+  })();
+
+  if (resolvedBackend) {
+    try {
+      const probeKey = '__ttrpg_d6_probe__';
+      resolvedBackend.setItem(probeKey, '1');
+      resolvedBackend.removeItem(probeKey);
+      mode = 'local';
+    } catch {
+      mode = 'memory';
+    }
+  }
+
+  function getRaw(key) {
+    if (mode === 'local') {
+      try {
+        return resolvedBackend.getItem(key);
+      } catch {
+        mode = 'memory';
+      }
+    }
+    return memoryStore.has(key) ? memoryStore.get(key) : null;
+  }
+
+  function setRaw(key, value) {
+    if (mode === 'local') {
+      try {
+        resolvedBackend.setItem(key, value);
+        return true;
+      } catch {
+        mode = 'memory';
+      }
+    }
+    memoryStore.set(key, String(value));
+    return false;
+  }
+
+  function removeRaw(key) {
+    if (mode === 'local') {
+      try {
+        resolvedBackend.removeItem(key);
+      } catch {
+        mode = 'memory';
+      }
+    }
+    memoryStore.delete(key);
+  }
+
+  function loadProfile(defaultSettings) {
+    const fallback = {
+      schemaVersion: STORAGE_SCHEMA_VERSION,
+      settings: { ...defaultSettings },
+      // Reserved for future visual customization (themes, custom colors, dice styles)
+      appearance: null,
+    };
+
+    try {
+      const raw = getRaw(STORAGE_KEYS.PROFILE);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === 'object') {
+          return {
+            schemaVersion: STORAGE_SCHEMA_VERSION,
+            settings: {
+              ...defaultSettings,
+              ...(parsed.settings && typeof parsed.settings === 'object' ? parsed.settings : {}),
+            },
+            appearance: parsed.appearance && typeof parsed.appearance === 'object' ? parsed.appearance : null,
+          };
+        }
+      }
+
+      // Migrate seamlessly from legacy pre-versioned settings key if present
+      const legacyRaw = getRaw(STORAGE_KEYS.LEGACY_SETTINGS);
+      if (legacyRaw) {
+        const legacy = JSON.parse(legacyRaw);
+        if (legacy && typeof legacy === 'object') {
+          const migrated = {
+            schemaVersion: STORAGE_SCHEMA_VERSION,
+            settings: { ...defaultSettings, ...legacy },
+            appearance: null,
+          };
+          saveProfile(migrated);
+          return migrated;
+        }
+      }
+    } catch {
+      // Fall back to clean defaults if stored JSON is corrupted
+    }
+
+    return fallback;
+  }
+
+  function saveProfile(profile) {
+    const payload = {
+      schemaVersion: STORAGE_SCHEMA_VERSION,
+      settings: profile.settings,
+      appearance: profile.appearance ?? null,
+    };
+    return setRaw(STORAGE_KEYS.PROFILE, JSON.stringify(payload));
+  }
+
+  function loadHistory() {
+    try {
+      const raw = getRaw(STORAGE_KEYS.HISTORY);
+      if (!raw) return [];
+      const parsed = JSON.parse(raw);
+      return Array.isArray(parsed) ? parsed : [];
+    } catch {
+      return [];
+    }
+  }
+
+  function saveHistory(entries) {
+    const safeEntries = Array.isArray(entries) ? entries : [];
+    return setRaw(STORAGE_KEYS.HISTORY, JSON.stringify(safeEntries));
+  }
+
+  function clearHistory() {
+    removeRaw(STORAGE_KEYS.HISTORY);
+  }
+
+  return {
+    get mode() {
+      return mode;
+    },
+    isPersistent() {
+      return mode === 'local';
+    },
+    loadProfile,
+    saveProfile,
+    loadHistory,
+    saveHistory,
+    clearHistory,
+  };
+}
+
+
+/* === app.js === */
+
+const MAX_HISTORY = 50;
+
+const PIP_LAYOUTS = {
+  1: [[50, 50]],
+  2: [[26, 26], [74, 74]],
+  3: [[26, 26], [50, 50], [74, 74]],
+  4: [[26, 26], [74, 26], [26, 74], [74, 74]],
+  5: [[26, 26], [74, 26], [50, 50], [26, 74], [74, 74]],
+  6: [[26, 24], [74, 24], [26, 50], [74, 50], [26, 76], [74, 76]],
+};
+
+const EVAL_CAPTIONS = {
+  [EVAL_MODES.SUM]: 'Adds all rolled dice together plus your flat modifier.',
+  [EVAL_MODES.POOL]: 'Counts how many dice meet or beat the success threshold.',
+};
+
+const EXPLODE_CAPTIONS = {
+  [EXPLODE_MODES.OFF]: 'Standard d6 rolls with no bonus dice.',
+  [EXPLODE_MODES.PROFICIENCY]: 'Proficiency: each 6 rolls at most one bonus d6 (no chaining).',
+  [EXPLODE_MODES.EXPERTISE]: 'Expertise: every 6 spawns another d6 and keeps chaining on further 6s.',
+  [EXPLODE_MODES.MASTERY]: 'Mastery: every 5 or 6 spawns another d6 with unlimited chaining.',
+};
+
+const EVAL_LABELS = {
+  [EVAL_MODES.SUM]: 'Sum',
+  [EVAL_MODES.POOL]: 'Pool',
+};
+
+const EXPLODE_LABELS = {
+  [EXPLODE_MODES.OFF]: 'No Explode',
+  [EXPLODE_MODES.PROFICIENCY]: 'Proficiency',
+  [EXPLODE_MODES.EXPERTISE]: 'Expertise',
+  [EXPLODE_MODES.MASTERY]: 'Mastery',
+};
+
+const EXPLODE_CODES = {
+  [EXPLODE_MODES.OFF]: '',
+  [EXPLODE_MODES.PROFICIENCY]: 'p',
+  [EXPLODE_MODES.EXPERTISE]: 'e',
+  [EXPLODE_MODES.MASTERY]: 'm',
+};
+
+function migrateExplodeMode(mode) {
+  if (mode === 'chain') return EXPLODE_MODES.EXPERTISE;
+  if (mode === 'single') return EXPLODE_MODES.PROFICIENCY;
+  return Object.values(EXPLODE_MODES).includes(mode) ? mode : EXPLODE_MODES.EXPERTISE;
+}
+
+function migrateEvalMode(mode) {
+  return Object.values(EVAL_MODES).includes(mode) ? mode : EVAL_MODES.SUM;
+}
+
+function cloneBuiltinRules() {
+  return BUILTIN_NUMBER_RULES.map((r) => ({ ...r, triggerFaces: [...r.triggerFaces], builtin: true }));
+}
+
+function mergeBuiltinRules(savedRules) {
+  const builtins = cloneBuiltinRules();
+  if (!Array.isArray(savedRules) || !savedRules.length) return builtins;
+
+  const savedById = new Map(savedRules.map((r) => [r.id, r]));
+  const merged = builtins.map((b) => {
+    const existing = savedById.get(b.id);
+    if (!existing) return b;
+    return {
+      ...b,
+      enabled: Boolean(existing.enabled),
+      ...(b.configurableAmount && existing.amount ? { amount: Math.max(1, Number(existing.amount) || 1) } : {}),
+    };
+  });
+
+  const builtinIds = new Set(builtins.map((b) => b.id));
+  const customRules = savedRules.filter((r) => r && !builtinIds.has(r.id));
+  return [...merged, ...customRules];
+}
+
+const FACE_ROTATIONS = {
+  1: [0, 0],
+  2: [0, -90],
+  3: [-90, 0],
+  4: [90, 0],
+  5: [0, 90],
+  6: [0, 180],
+};
+
+const SPEED_CONFIGS = {
+  dramatic: { rollMs: 880, gapMs: 230, explodeBeatMs: 520, rerollBeatMs: 560 },
+  snappy: { rollMs: 440, gapMs: 115, explodeBeatMs: 260, rerollBeatMs: 280 },
+  instant: { rollMs: 0, gapMs: 0, explodeBeatMs: 0, rerollBeatMs: 0 },
+};
+
+// Procedural Web Audio sound effects (zero external assets)
+let audioCtx = null;
+function getAudioCtx() {
+  if (!state.soundEnabled) return null;
+  try {
+    if (!audioCtx) {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return null;
+      audioCtx = new Ctx();
+    }
+    if (audioCtx.state === 'suspended') {
+      audioCtx.resume().catch(() => {});
+    }
+    return audioCtx;
+  } catch {
+    return null;
+  }
+}
+
+function playClatterSound(durationMs) {
+  const ctx = getAudioCtx();
+  if (!ctx) return;
+  try {
+    const now = ctx.currentTime;
+    const taps = durationMs >= 650
+      ? [0, 0.14, 0.30, 0.48]
+      : durationMs > 300
+        ? [0, 0.09, 0.19]
+        : [0, 0.07];
+    taps.forEach((offset, i) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(260 + Math.random() * 160 + i * 25, now + offset);
+      osc.frequency.exponentialRampToValueAtTime(95, now + offset + 0.032);
+      gain.gain.setValueAtTime(0.055, now + offset);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.036);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now + offset);
+      osc.stop(now + offset + 0.04);
+    });
+  } catch {
+    // Ignore audio errors
+  }
+}
+
+function playLandSound(isExplosion, isSuccess) {
+  const ctx = getAudioCtx();
+  if (!ctx) return;
+  try {
+    const now = ctx.currentTime;
+    const thud = ctx.createOscillator();
+    const thudGain = ctx.createGain();
+    thud.type = 'sine';
+    thud.frequency.setValueAtTime(165, now);
+    thud.frequency.exponentialRampToValueAtTime(62, now + 0.065);
+    thudGain.gain.setValueAtTime(0.11, now);
+    thudGain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+    thud.connect(thudGain);
+    thudGain.connect(ctx.destination);
+    thud.start(now);
+    thud.stop(now + 0.075);
+
+    if (isExplosion) {
+      [523.25, 783.99].forEach((freq, idx) => {
+        const chime = ctx.createOscillator();
+        const cGain = ctx.createGain();
+        chime.type = 'triangle';
+        chime.frequency.setValueAtTime(freq, now + idx * 0.06);
+        cGain.gain.setValueAtTime(0.08, now + idx * 0.06);
+        cGain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.06 + 0.24);
+        chime.connect(cGain);
+        cGain.connect(ctx.destination);
+        chime.start(now + idx * 0.06);
+        chime.stop(now + idx * 0.06 + 0.26);
+      });
+    } else if (isSuccess) {
+      const ping = ctx.createOscillator();
+      const pGain = ctx.createGain();
+      ping.type = 'sine';
+      ping.frequency.setValueAtTime(440, now);
+      pGain.gain.setValueAtTime(0.045, now);
+      pGain.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
+      ping.connect(pGain);
+      pGain.connect(ctx.destination);
+      ping.start(now);
+      ping.stop(now + 0.14);
+    }
+  } catch {
+    // Ignore audio errors
+  }
+}
+
+function playGlitchSound() {
+  const ctx = getAudioCtx();
+  if (!ctx) return;
+  try {
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'sawtooth';
+    osc.frequency.setValueAtTime(140, now);
+    osc.frequency.exponentialRampToValueAtTime(68, now + 0.22);
+    gain.gain.setValueAtTime(0.06, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.25);
+  } catch {
+    // Ignore audio errors
+  }
+}
+
+const storage = createBrowserStorage();
+let userProfile = null;
+
+function loadState() {
+  const prefersReduced =
+    typeof window !== 'undefined' &&
+    window.matchMedia &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const defaults = {
+    diceCount: 3,
+    modifier: 0,
+    evalMode: EVAL_MODES.SUM,
+    successThreshold: 5,
+    explodeEnabled: true,
+    explodeMode: EXPLODE_MODES.EXPERTISE,
+    rollSpeed: prefersReduced ? 'instant' : 'dramatic',
+    soundEnabled: true,
+    numberRules: cloneBuiltinRules(),
+  };
+
+  const loaded = storage.loadProfile(defaults);
+  const saved = loaded.settings || {};
+  const normalized = {
+    ...defaults,
+    ...saved,
+    evalMode: migrateEvalMode(saved.evalMode),
+    explodeMode: migrateExplodeMode(saved.explodeMode),
+    rollSpeed: SPEED_CONFIGS[saved.rollSpeed] ? saved.rollSpeed : defaults.rollSpeed,
+    soundEnabled: typeof saved.soundEnabled === 'boolean' ? saved.soundEnabled : defaults.soundEnabled,
+    numberRules: mergeBuiltinRules(saved.numberRules),
+  };
+
+  userProfile = {
+    ...loaded,
+    settings: normalized,
+  };
+  return normalized;
+}
+
+function loadHistory() {
+  return storage.loadHistory();
+}
+
+const state = loadState();
+let history = loadHistory();
+let lastResult = null;
+let selectedBuilderFaces = new Set([1]);
+let activeRoll = null;
+
+// DOM elements
+const els = {
+  speedGroup: document.getElementById('speed-group'),
+  soundToggleBtn: document.getElementById('sound-toggle-btn'),
+  popoutLink: document.getElementById('popout-link'),
+  storageNotice: document.getElementById('storage-notice'),
+  storageNoticePopout: document.getElementById('storage-notice-popout'),
+
+  diceCountInput: document.getElementById('dice-count-input'),
+  diceDec: document.getElementById('dice-dec'),
+  diceInc: document.getElementById('dice-inc'),
+  dicePresets: document.getElementById('dice-presets'),
+
+  modInput: document.getElementById('modifier-input'),
+  modDec: document.getElementById('mod-dec'),
+  modInc: document.getElementById('mod-inc'),
+  modPresets: document.getElementById('mod-presets'),
+
+  rollButton: document.getElementById('roll-button'),
+  addKiButton: document.getElementById('add-ki-button'),
+
+  resultNumber: document.getElementById('result-number'),
+  resultUnit: document.getElementById('result-unit'),
+  resultBreakdown: document.getElementById('result-breakdown'),
+  alertsList: document.getElementById('alerts-list'),
+  diceTray: document.getElementById('dice-tray'),
+
+  historyList: document.getElementById('history-list'),
+  clearHistoryBtn: document.getElementById('clear-history-btn'),
+
+  evalModeGroup: document.getElementById('eval-mode-group'),
+  poolThresholdRow: document.getElementById('pool-threshold-row'),
+  thresholdPicks: document.getElementById('threshold-picks'),
+  evalCaption: document.getElementById('eval-caption'),
+
+  explodeMasterToggle: document.getElementById('explode-master-toggle'),
+  explodeModeGroup: document.getElementById('explode-mode-group'),
+  explodeCaption: document.getElementById('explode-caption'),
+
+  rulesList: document.getElementById('rules-list'),
+  toggleRuleBuilderBtn: document.getElementById('toggle-rule-builder-btn'),
+  customRuleForm: document.getElementById('custom-rule-form'),
+  ruleNameInput: document.getElementById('rule-name-input'),
+  ruleFacePicker: document.getElementById('rule-face-picker'),
+  ruleEffectSelect: document.getElementById('rule-effect-select'),
+  ruleAmountInput: document.getElementById('rule-amount-input'),
+  ruleScopeSelect: document.getElementById('rule-scope-select'),
+  ruleTagInput: document.getElementById('rule-tag-input'),
+  cancelRuleBtn: document.getElementById('cancel-rule-btn'),
+};
+
+function saveState() {
+  userProfile = {
+    ...(userProfile || { appearance: null }),
+    settings: state,
+  };
+  storage.saveProfile(userProfile);
+}
+
+function saveHistory() {
+  storage.saveHistory(history);
+}
+
+function buildPopoutUrl() {
+  try {
+    const url = new URL(window.location.href);
+    url.searchParams.delete('embed');
+    return url.toString();
+  } catch {
+    return window.location.href;
+  }
+}
+
+function isRunningEmbedded() {
+  try {
+    if (window.self !== window.top) return true;
+  } catch {
+    return true;
+  }
+  try {
+    return new URLSearchParams(window.location.search).get('embed') === '1';
+  } catch {
+    return false;
+  }
+}
+
+function initEmbedMode() {
+  const popoutUrl = buildPopoutUrl();
+
+  if (isRunningEmbedded()) {
+    document.body.classList.add('is-embedded');
+    if (els.popoutLink) {
+      els.popoutLink.href = popoutUrl;
+      els.popoutLink.hidden = false;
+    }
+  }
+
+  if (!storage.isPersistent() && els.storageNotice) {
+    if (els.storageNoticePopout) {
+      els.storageNoticePopout.href = popoutUrl;
+    }
+    els.storageNotice.hidden = false;
+  }
+}
+
+function activeExplodeMode() {
+  return state.explodeEnabled ? state.explodeMode : EXPLODE_MODES.OFF;
+}
+
+function formatMod(mod) {
+  if (!mod) return '';
+  return mod > 0 ? `+${mod}` : `${mod}`;
+}
+
+function buildDieSvg(face) {
+  const pips = PIP_LAYOUTS[face] || PIP_LAYOUTS[1];
+  const circles = pips
+    .map(([cx, cy]) => `<circle class="die-pip" cx="${cx}" cy="${cy}" r="9.5" />`)
+    .join('');
+  return `<svg class="die-svg" viewBox="0 0 100 100" aria-hidden="true">${circles}</svg>`;
+}
+
+function create3DCubeUnit(ariaLabel) {
+  const unit = document.createElement('div');
+  unit.className = 'die-unit';
+
+  const scene = document.createElement('div');
+  scene.className = 'die-scene';
+  if (ariaLabel) scene.setAttribute('aria-label', ariaLabel);
+
+  const shadow = document.createElement('div');
+  shadow.className = 'die-shadow';
+
+  const burst = document.createElement('div');
+  burst.className = 'die-burst';
+
+  const cube = document.createElement('div');
+  cube.className = 'die-cube-3d';
+
+  for (let f = 1; f <= 6; f++) {
+    const faceEl = document.createElement('div');
+    faceEl.className = `die-face face-${f}`;
+    faceEl.innerHTML = buildDieSvg(f);
+    cube.appendChild(faceEl);
+  }
+
+  scene.appendChild(shadow);
+  scene.appendChild(burst);
+  scene.appendChild(cube);
+
+  const meta = document.createElement('div');
+  meta.className = 'die-meta';
+  meta.textContent = '\u00A0';
+
+  unit.appendChild(scene);
+  unit.appendChild(meta);
+
+  return { unit, scene, cube, meta };
+}
+
+function setCubeInstantFace(cube, scene, face) {
+  const [tx, ty] = FACE_ROTATIONS[face] || [0, 0];
+  cube.style.transition = 'none';
+  cube.style.transform = `translateY(0px) scale(1) rotateX(${tx}deg) rotateY(${ty}deg)`;
+  scene.querySelectorAll('.die-face').forEach((el) => el.classList.remove('is-landed'));
+  const landed = scene.querySelector(`.face-${face}`);
+  if (landed) landed.classList.add('is-landed');
+}
+
+function triggerCubeSpin(cube, scene, face, durationMs, extraTurns = 1) {
+  const [tx, ty] = FACE_ROTATIONS[face] || [0, 0];
+  const dirX = Math.random() < 0.5 ? 1 : -1;
+  const dirY = Math.random() < 0.5 ? 1 : -1;
+  const turnsX = extraTurns + (Math.random() < 0.5 ? 1 : 0);
+  const turnsY = extraTurns + (Math.random() < 0.5 ? 1 : 0);
+
+  scene.classList.add('is-rolling');
+  scene.querySelectorAll('.die-face').forEach((el) => el.classList.remove('is-landed'));
+
+  cube.style.transition = 'none';
+  cube.style.transform = `translateY(-20px) scale(0.8) rotateX(${tx + dirX * (360 * turnsX + 180)}deg) rotateY(${ty + dirY * (360 * turnsY + 180)}deg)`;
+  // Force reflow so transition always runs from the airborne starting pose
+  void cube.offsetWidth;
+
+  cube.style.setProperty('--roll-ms', `${durationMs}ms`);
+  cube.style.transition = '';
+  cube.style.transform = `translateY(0px) scale(1) rotateX(${tx}deg) rotateY(${ty}deg)`;
+}
+
+function formatRollNotation(diceCount, explodeMode, modifier) {
+  const code = EXPLODE_CODES[explodeMode] || '';
+  return `${diceCount}d6${code}${formatMod(modifier)}`;
+}
+
+function syncRollButton() {
+  if (activeRoll) {
+    els.rollButton.textContent = 'Skip (Reveal All)';
+    els.rollButton.classList.add('is-skipping');
+  } else {
+    els.rollButton.textContent = `Roll ${formatRollNotation(state.diceCount, activeExplodeMode(), state.modifier)}`;
+    els.rollButton.classList.remove('is-skipping');
+  }
+
+  if (els.addKiButton) {
+    const canAddKi = Boolean(lastResult) && !activeRoll;
+    els.addKiButton.disabled = !canAddKi;
+    if (!lastResult) {
+      els.addKiButton.title = 'Roll first to add a Ki Die';
+    } else if (lastResult.settings.explodeMode === EXPLODE_MODES.MASTERY) {
+      els.addKiButton.title = 'Add 1d6m Ki Die (Mastery: explodes on 5–6)';
+    } else {
+      els.addKiButton.title = 'Add 1d6e Ki Die (Expertise: explodes on 6)';
+    }
+  }
+}
+
+function syncControlsUI() {
+  els.diceCountInput.value = state.diceCount;
+  els.modInput.value = state.modifier;
+
+  syncRollButton();
+
+  // Speed & Sound controls
+  els.speedGroup.querySelectorAll('[data-speed]').forEach((btn) => {
+    const active = btn.dataset.speed === state.rollSpeed;
+    btn.classList.toggle('is-active', active);
+    btn.setAttribute('aria-checked', String(active));
+  });
+  els.soundToggleBtn.textContent = state.soundEnabled ? 'Sound: On' : 'Sound: Off';
+  els.soundToggleBtn.setAttribute('aria-pressed', String(state.soundEnabled));
+
+  // Dice quick presets
+  els.dicePresets.querySelectorAll('[data-count]').forEach((btn) => {
+    btn.classList.toggle('is-active', Number(btn.dataset.count) === state.diceCount);
+  });
+
+  // Modifier presets
+  els.modPresets.querySelectorAll('[data-mod]').forEach((btn) => {
+    btn.classList.toggle('is-active', Number(btn.dataset.mod) === state.modifier);
+  });
+
+  // Eval mode buttons
+  els.evalModeGroup.querySelectorAll('[data-eval]').forEach((btn) => {
+    const active = btn.dataset.eval === state.evalMode;
+    btn.classList.toggle('is-active', active);
+    btn.setAttribute('aria-checked', String(active));
+  });
+
+  els.poolThresholdRow.hidden = state.evalMode !== EVAL_MODES.POOL;
+  els.evalCaption.textContent = EVAL_CAPTIONS[state.evalMode];
+
+  els.thresholdPicks.querySelectorAll('[data-threshold]').forEach((btn) => {
+    btn.classList.toggle('is-active', Number(btn.dataset.threshold) === state.successThreshold);
+  });
+
+  // Explode mode controls
+  els.explodeMasterToggle.checked = state.explodeEnabled;
+  const effectiveExplode = activeExplodeMode();
+  els.explodeModeGroup.style.opacity = state.explodeEnabled ? '1' : '0.45';
+  els.explodeModeGroup.style.pointerEvents = state.explodeEnabled ? 'auto' : 'none';
+
+  els.explodeModeGroup.querySelectorAll('[data-explode]').forEach((btn) => {
+    const active = btn.dataset.explode === state.explodeMode;
+    btn.classList.toggle('is-active', active);
+    btn.setAttribute('aria-checked', String(active));
+  });
+
+  els.explodeCaption.textContent = EXPLODE_CAPTIONS[effectiveExplode];
+
+  if (!lastResult) {
+    const notation = formatRollNotation(state.diceCount, effectiveExplode, state.modifier);
+    els.resultBreakdown.textContent = `${notation} · ${EVAL_LABELS[state.evalMode]} · ${EXPLODE_LABELS[effectiveExplode]}`;
+  }
+}
+
+function renderRulesList() {
+  els.rulesList.innerHTML = '';
+
+  state.numberRules.forEach((rule) => {
+    const modeScoped = Array.isArray(rule.onlyEvalModes) && rule.onlyEvalModes.length > 0;
+    const modeMatches = !modeScoped || rule.onlyEvalModes.includes(state.evalMode);
+
+    const row = document.createElement('div');
+    row.className = 'toggle-row';
+    if (!modeMatches) {
+      row.classList.add('is-mode-inactive');
+    }
+
+    const info = document.createElement('div');
+    const title = document.createElement('div');
+    title.className = 'toggle-title';
+
+    const titleText = document.createElement('span');
+    const currentAmount = Math.max(1, Number(rule.amount) || 1);
+    titleText.textContent = rule.configurableAmount
+      ? rule.name.replace(/\bX\b/, String(currentAmount))
+      : rule.name;
+    title.appendChild(titleText);
+
+    if (modeScoped) {
+      const modePill = document.createElement('span');
+      modePill.className = `rule-mode-pill${modeMatches ? ' is-active' : ''}`;
+      modePill.textContent = 'Success Pool only';
+      title.appendChild(modePill);
+    }
+
+    const desc = document.createElement('div');
+    desc.className = 'toggle-desc';
+    if (rule.id === 'sustained-x') {
+      desc.textContent = `While in Success Pool mode, adds +${currentAmount} ${currentAmount === 1 ? 'success' : 'successes'} for each 6 rolled.`;
+    } else {
+      desc.textContent = rule.description || describeRule(rule);
+    }
+
+    info.appendChild(title);
+    info.appendChild(desc);
+
+    if (rule.configurableAmount) {
+      const stepperWrap = document.createElement('div');
+      stepperWrap.className = 'rule-x-stepper';
+
+      const xLabel = document.createElement('span');
+      xLabel.textContent = 'X =';
+
+      const box = document.createElement('div');
+      box.className = 'rule-x-box';
+
+      const decBtn = document.createElement('button');
+      decBtn.type = 'button';
+      decBtn.textContent = '−';
+      decBtn.setAttribute('aria-label', `Decrease ${rule.name} value`);
+
+      const numInput = document.createElement('input');
+      numInput.type = 'number';
+      numInput.min = '1';
+      numInput.max = '20';
+      numInput.value = String(currentAmount);
+      numInput.setAttribute('aria-label', `${rule.name} value`);
+
+      const incBtn = document.createElement('button');
+      incBtn.type = 'button';
+      incBtn.textContent = '+';
+      incBtn.setAttribute('aria-label', `Increase ${rule.name} value`);
+
+      const setAmount = (next) => {
+        const clamped = Math.min(20, Math.max(1, Number.parseInt(next, 10) || 1));
+        rule.amount = clamped;
+        saveState();
+        renderRulesList();
+      };
+
+      decBtn.addEventListener('click', () => setAmount(currentAmount - 1));
+      incBtn.addEventListener('click', () => setAmount(currentAmount + 1));
+      numInput.addEventListener('change', (e) => setAmount(e.target.value));
+
+      box.appendChild(decBtn);
+      box.appendChild(numInput);
+      box.appendChild(incBtn);
+      stepperWrap.appendChild(xLabel);
+      stepperWrap.appendChild(box);
+      info.appendChild(stepperWrap);
+    }
+
+    if (!rule.builtin) {
+      const delBtn = document.createElement('button');
+      delBtn.type = 'button';
+      delBtn.className = 'btn-danger-link';
+      delBtn.textContent = 'Remove';
+      delBtn.addEventListener('click', () => {
+        state.numberRules = state.numberRules.filter((r) => r.id !== rule.id);
+        saveState();
+        renderRulesList();
+      });
+      info.appendChild(delBtn);
+    }
+
+    const label = document.createElement('label');
+    label.className = 'switch';
+    label.title = `Toggle ${rule.name}`;
+
+    const checkbox = document.createElement('input');
+    checkbox.type = 'checkbox';
+    checkbox.checked = Boolean(rule.enabled);
+    checkbox.addEventListener('change', () => {
+      rule.enabled = checkbox.checked;
+      saveState();
+    });
+
+    const slider = document.createElement('span');
+    slider.className = 'switch-slider';
+
+    label.appendChild(checkbox);
+    label.appendChild(slider);
+
+    row.appendChild(info);
+    row.appendChild(label);
+    els.rulesList.appendChild(row);
+  });
+}
+
+function describeRule(rule) {
+  const faces = rule.triggerFaces.join(', ');
+  const scopeText = rule.scope === 'initial' ? 'initial dice' : 'all dice';
+  switch (rule.effect) {
+    case RULE_EFFECTS.ADD_RESULT:
+      return `On ${faces} (${scopeText}): +${rule.amount} per die.`;
+    case RULE_EFFECTS.SUBTRACT_RESULT:
+      return `On ${faces} (${scopeText}): -${rule.amount} per die.`;
+    case RULE_EFFECTS.REROLL_ONCE:
+      return `On ${faces} (${scopeText}): reroll once.`;
+    default:
+      return `On ${faces} (${scopeText}): flags "${rule.tag || 'Trigger'}" at ${rule.minCount || 1}+ hits.`;
+  }
+}
+
+function applyDieLandedBadges(scene, meta, roll, idx, die, settings) {
+  const dieExplodeOn = die.explodeOn ?? settings.explodeOn;
+  const triggeredExplosion =
+    idx < die.rolls.length - 1 && roll.face >= dieExplodeOn;
+
+  if (triggeredExplosion) scene.classList.add('is-exploded-trigger');
+  if (roll.isExploded) scene.classList.add('is-bonus');
+  if (settings.evalMode === EVAL_MODES.POOL && roll.isSuccess) {
+    scene.classList.add('is-success');
+  }
+
+  const notes = [];
+  if (die.isKiDie && idx === 0) {
+    notes.push('Ki');
+    meta.classList.add('is-ochre');
+  }
+  if (roll.rerolledFrom !== null) {
+    notes.push(`${roll.rerolledFrom}→${roll.face}`);
+  }
+  if (triggeredExplosion) {
+    notes.push('Boom!');
+    meta.classList.remove('is-ochre');
+    meta.classList.add('is-crimson');
+  } else if (roll.tags.length > 0 && roll.rerolledFrom === null) {
+    notes.push(roll.tags[0]);
+  } else if (settings.evalMode === EVAL_MODES.POOL && roll.isSuccess) {
+    notes.push('Hit');
+    meta.classList.remove('is-ochre');
+    meta.classList.add('is-sage');
+  }
+
+  meta.textContent = notes.join(' · ') || '\u00A0';
+  return { triggeredExplosion };
+}
+
+function renderResultHeaderFinal(result, animatePop = true) {
+  const { settings } = result;
+  els.resultNumber.classList.remove('is-ticking', 'is-final-pop');
+  void els.resultNumber.offsetWidth;
+  els.resultNumber.textContent = String(result.finalValue);
+  if (animatePop) {
+    els.resultNumber.classList.add('is-final-pop');
+  }
+
+  if (settings.evalMode === EVAL_MODES.POOL) {
+    els.resultUnit.textContent = result.finalValue === 1 ? 'Success' : 'Successes';
+  } else {
+    els.resultUnit.textContent = 'Total';
+  }
+
+  const parts = [`${result.baseValue} base`];
+  if (result.kiDiceCount > 0) {
+    parts.push(`+${result.kiDiceCount} Ki`);
+  }
+  if (result.ruleDelta !== 0) {
+    parts.push(`${result.ruleDelta > 0 ? '+' : ''}${result.ruleDelta} rules`);
+  }
+  if (result.modifier !== 0) {
+    parts.push(`${result.modifier > 0 ? '+' : ''}${result.modifier} mod`);
+  }
+  if (result.totalExplosions > 0) {
+    parts.push(`${result.totalExplosions} exploded`);
+  }
+  els.resultBreakdown.textContent = parts.join(' · ');
+
+  els.alertsList.innerHTML = '';
+  let hasDangerOrWarning = false;
+  result.triggeredRules.forEach((tr) => {
+    if (tr.severity === 'danger' || tr.severity === 'warning') {
+      hasDangerOrWarning = true;
+    }
+    const badge = document.createElement('span');
+    badge.className = `rule-alert severity-${tr.severity || 'info'}`;
+    badge.textContent = tr.message;
+    els.alertsList.appendChild(badge);
+  });
+
+  if (hasDangerOrWarning && animatePop) {
+    els.diceTray.classList.remove('is-glitch-shake');
+    void els.diceTray.offsetWidth;
+    els.diceTray.classList.add('is-glitch-shake');
+    playGlitchSound();
+  }
+}
+
+function renderResultInstant(result) {
+  lastResult = result;
+  const { settings } = result;
+
+  els.diceTray.innerHTML = '';
+  result.dice.forEach((die) => {
+    const group = document.createElement('div');
+    group.className = 'die-group';
+    if (die.isKiDie) {
+      group.classList.add('is-ki-group');
+    }
+    if (die.explosionCount > 0) {
+      group.classList.add('is-exploded-chain');
+    }
+
+    die.rolls.forEach((roll, idx) => {
+      if (idx > 0) {
+        const arrow = document.createElement('span');
+        arrow.className = 'chain-arrow';
+        arrow.textContent = '→';
+        group.appendChild(arrow);
+      }
+
+      const { unit, scene, cube, meta } = create3DCubeUnit(
+        die.isKiDie ? `Ki Die rolled ${roll.face}` : `Die rolled ${roll.face}`
+      );
+      setCubeInstantFace(cube, scene, roll.face);
+      applyDieLandedBadges(scene, meta, roll, idx, die, settings);
+      group.appendChild(unit);
+    });
+
+    els.diceTray.appendChild(group);
+  });
+
+  renderResultHeaderFinal(result, true);
+  syncRollButton();
+}
+
+function logRollHistory(result, updateExisting = false) {
+  const entry = {
+    id: result.id,
+    timestamp: result.timestamp,
+    diceCount: result.settings.diceCount,
+    kiDiceCount: result.kiDiceCount || 0,
+    modifier: result.settings.modifier,
+    evalMode: result.settings.evalMode,
+    explodeMode: result.settings.explodeMode,
+    finalValue: result.finalValue,
+    diceSummary: summarizeDiceForHistory(result),
+    alerts: result.triggeredRules.map((t) => t.tag),
+  };
+
+  if (updateExisting) {
+    const idx = history.findIndex((h) => h.id === result.id);
+    if (idx !== -1) {
+      history[idx] = entry;
+    } else {
+      history.unshift(entry);
+    }
+  } else {
+    history.unshift(entry);
+  }
+
+  if (history.length > MAX_HISTORY) {
+    history = history.slice(0, MAX_HISTORY);
+  }
+  saveHistory();
+  renderHistory();
+}
+
+function summarizeDiceForHistory(result) {
+  return result.dice
+    .map((d) => {
+      const chain = d.rolls.map((r) => r.face).join('→');
+      const wrapped = d.explosionCount > 0 ? `[${chain}]` : chain;
+      return d.isKiDie ? `Ki:${wrapped}` : wrapped;
+    })
+    .join(', ');
+}
+
+function renderHistory() {
+  els.historyList.innerHTML = '';
+
+  if (history.length === 0) {
+    const empty = document.createElement('li');
+    empty.className = 'history-empty';
+    empty.textContent = 'No rolls logged yet.';
+    els.historyList.appendChild(empty);
+    return;
+  }
+
+  history.forEach((entry) => {
+    const li = document.createElement('li');
+    li.className = 'history-item';
+
+    const left = document.createElement('div');
+    left.className = 'history-left';
+
+    const meta = document.createElement('div');
+    meta.className = 'history-meta';
+
+    const time = new Date(entry.timestamp).toLocaleTimeString([], {
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+    });
+
+    const baseNotation = formatRollNotation(entry.diceCount, entry.explodeMode, entry.modifier);
+    const kiSuffix = entry.kiDiceCount > 0 ? ` + ${entry.kiDiceCount} Ki` : '';
+    const modeLabel = EVAL_LABELS[entry.evalMode] || entry.evalMode;
+    const expLabel = EXPLODE_LABELS[entry.explodeMode] || entry.explodeMode;
+
+    meta.innerHTML = `
+      <span class="history-badge">${baseNotation}${kiSuffix}</span>
+      <span>${modeLabel} · ${expLabel}</span>
+      <span>${time}</span>
+    `;
+
+    const diceStr = document.createElement('div');
+    diceStr.className = 'history-dice-str';
+    diceStr.textContent = entry.diceSummary;
+
+    left.appendChild(meta);
+    left.appendChild(diceStr);
+
+    if (entry.alerts && entry.alerts.length) {
+      const alertLine = document.createElement('div');
+      alertLine.className = 'history-meta';
+      alertLine.style.marginTop = '2px';
+      alertLine.style.color = 'var(--crimson)';
+      alertLine.textContent = entry.alerts.join(' · ');
+      left.appendChild(alertLine);
+    }
+
+    const score = document.createElement('div');
+    score.className = 'history-score';
+    score.textContent =
+      entry.evalMode === EVAL_MODES.POOL
+        ? `${entry.finalValue}s`
+        : String(entry.finalValue);
+    score.title = entry.evalMode === EVAL_MODES.POOL ? `${entry.finalValue} successes` : `Total ${entry.finalValue}`;
+
+    li.appendChild(left);
+    li.appendChild(score);
+    els.historyList.appendChild(li);
+  });
+}
+
+function createRollSession() {
+  let wakeTimer = null;
+  let wakeResolve = null;
+
+  const session = {
+    skipped: false,
+    sleep(ms) {
+      if (this.skipped || ms <= 0) return Promise.resolve();
+      return new Promise((resolve) => {
+        wakeResolve = resolve;
+        wakeTimer = setTimeout(() => {
+          wakeTimer = null;
+          wakeResolve = null;
+          resolve();
+        }, ms);
+      });
+    },
+    skip() {
+      this.skipped = true;
+      if (wakeTimer) {
+        clearTimeout(wakeTimer);
+        wakeTimer = null;
+      }
+      if (wakeResolve) {
+        const fn = wakeResolve;
+        wakeResolve = null;
+        fn();
+      }
+    },
+  };
+  return session;
+}
+
+async function animateRollSequentially(result, session) {
+  const { settings } = result;
+  const speedCfg = SPEED_CONFIGS[state.rollSpeed] || SPEED_CONFIGS.dramatic;
+
+  // Smooth auto-scaling so large pools (8+ dice) stay brisk without dragging
+  const scale = result.totalDiceRolled > 6
+    ? Math.max(0.52, 6 / result.totalDiceRolled)
+    : 1;
+  const rollMs = Math.round(speedCfg.rollMs * scale);
+  const gapMs = Math.round(speedCfg.gapMs * scale);
+  const explodeBeatMs = Math.round(speedCfg.explodeBeatMs * scale);
+  const rerollBeatMs = Math.round(speedCfg.rerollBeatMs * scale);
+
+  els.diceTray.innerHTML = '';
+  els.diceTray.classList.remove('is-glitch-shake');
+  els.alertsList.innerHTML = '';
+
+  let runningBase = 0;
+  let rolledSoFar = 0;
+
+  els.resultNumber.classList.remove('is-final-pop');
+  els.resultNumber.classList.add('is-ticking');
+  els.resultNumber.textContent = '0';
+  els.resultUnit.textContent = settings.evalMode === EVAL_MODES.POOL ? 'Rolling…' : 'Rolling…';
+  els.resultBreakdown.textContent = `0 / ${result.totalDiceRolled} dice landed`;
+
+  for (const die of result.dice) {
+    if (session.skipped) break;
+
+    const group = document.createElement('div');
+    group.className = 'die-group';
+    els.diceTray.appendChild(group);
+
+    for (let idx = 0; idx < die.rolls.length; idx++) {
+      if (session.skipped) break;
+
+      const roll = die.rolls[idx];
+      if (idx > 0) {
+        group.classList.add('is-exploded-chain');
+        const arrow = document.createElement('span');
+        arrow.className = 'chain-arrow';
+        arrow.textContent = '→';
+        group.appendChild(arrow);
+      }
+
+      const { unit, scene, cube, meta } = create3DCubeUnit(`Die rolling`);
+      group.appendChild(unit);
+
+      // If this die was rerolled (e.g., Reroll 1s Once), dramatically roll the original face first!
+      if (roll.rerolledFrom !== null) {
+        meta.textContent = 'Rolling…';
+        playClatterSound(rollMs);
+        triggerCubeSpin(cube, scene, roll.rerolledFrom, Math.round(rollMs * 0.85), 1);
+        await session.sleep(Math.round(rollMs * 0.85));
+        if (session.skipped) break;
+
+        scene.classList.remove('is-rolling');
+        const origFace = scene.querySelector(`.face-${roll.rerolledFrom}`);
+        if (origFace) origFace.classList.add('is-landed');
+        scene.classList.add('is-reroll-shake');
+        meta.textContent = `Reroll ${roll.rerolledFrom}!`;
+        meta.classList.add('is-ochre');
+        playLandSound(false, false);
+
+        await session.sleep(rerollBeatMs);
+        if (session.skipped) break;
+
+        scene.classList.remove('is-reroll-shake');
+        meta.classList.remove('is-ochre');
+      }
+
+      // Spin 3D cube to its final rolled face
+      meta.textContent = '…';
+      playClatterSound(rollMs);
+      triggerCubeSpin(cube, scene, roll.face, rollMs, idx > 0 ? 2 : 1);
+      await session.sleep(rollMs);
+      if (session.skipped) break;
+
+      // Landed!
+      scene.classList.remove('is-rolling');
+      scene.setAttribute('aria-label', `Die rolled ${roll.face}`);
+      const landedFace = scene.querySelector(`.face-${roll.face}`);
+      if (landedFace) landedFace.classList.add('is-landed');
+      scene.classList.add('is-settled');
+
+      const { triggeredExplosion } = applyDieLandedBadges(scene, meta, roll, idx, die, settings);
+      playLandSound(triggeredExplosion, settings.evalMode === EVAL_MODES.POOL && roll.isSuccess);
+
+      // Update live running total
+      rolledSoFar += 1;
+      if (settings.evalMode === EVAL_MODES.POOL) {
+        if (roll.isSuccess) runningBase += 1;
+        els.resultUnit.textContent = runningBase === 1 ? 'Success so far' : 'Successes so far';
+      } else {
+        runningBase += roll.face;
+        els.resultUnit.textContent = 'Running total';
+      }
+      els.resultNumber.textContent = String(runningBase);
+      els.resultBreakdown.textContent = `${rolledSoFar} / ${result.totalDiceRolled} dice landed`;
+
+      if (triggeredExplosion) {
+        group.classList.add('is-exploded-chain');
+        scene.classList.add('is-bursting');
+        await session.sleep(explodeBeatMs);
+      } else {
+        await session.sleep(gapMs);
+      }
+    }
+  }
+
+  if (session.skipped) {
+    renderResultInstant(result);
+  } else {
+    lastResult = result;
+    renderResultHeaderFinal(result, true);
+  }
+
+  logRollHistory(result);
+}
+
+async function animateAddedKiDie(prevResult, updatedResult, addedDie, session) {
+  const { settings } = updatedResult;
+  const speedCfg = SPEED_CONFIGS[state.rollSpeed] || SPEED_CONFIGS.dramatic;
+  const rollMs = speedCfg.rollMs;
+  const explodeBeatMs = speedCfg.explodeBeatMs;
+  const rerollBeatMs = speedCfg.rerollBeatMs;
+
+  const group = document.createElement('div');
+  group.className = 'die-group is-ki-group';
+  els.diceTray.appendChild(group);
+
+  let runningBase = prevResult.baseValue;
+  els.resultNumber.classList.remove('is-final-pop');
+  els.resultNumber.classList.add('is-ticking');
+  els.resultUnit.textContent = 'Rolling Ki Die…';
+
+  for (let idx = 0; idx < addedDie.rolls.length; idx++) {
+    if (session.skipped) break;
+
+    const roll = addedDie.rolls[idx];
+    if (idx > 0) {
+      group.classList.add('is-exploded-chain');
+      const arrow = document.createElement('span');
+      arrow.className = 'chain-arrow';
+      arrow.textContent = '→';
+      group.appendChild(arrow);
+    }
+
+    const { unit, scene, cube, meta } = create3DCubeUnit('Ki Die rolling');
+    group.appendChild(unit);
+
+    if (roll.rerolledFrom !== null) {
+      meta.textContent = 'Rolling…';
+      playClatterSound(rollMs);
+      triggerCubeSpin(cube, scene, roll.rerolledFrom, Math.round(rollMs * 0.85), 1);
+      await session.sleep(Math.round(rollMs * 0.85));
+      if (session.skipped) break;
+
+      scene.classList.remove('is-rolling');
+      const origFace = scene.querySelector(`.face-${roll.rerolledFrom}`);
+      if (origFace) origFace.classList.add('is-landed');
+      scene.classList.add('is-reroll-shake');
+      meta.textContent = `Reroll ${roll.rerolledFrom}!`;
+      meta.classList.add('is-ochre');
+      playLandSound(false, false);
+
+      await session.sleep(rerollBeatMs);
+      if (session.skipped) break;
+
+      scene.classList.remove('is-reroll-shake');
+      meta.classList.remove('is-ochre');
+    }
+
+    meta.textContent = idx === 0 ? 'Ki…' : '…';
+    playClatterSound(rollMs);
+    triggerCubeSpin(cube, scene, roll.face, rollMs, idx > 0 ? 2 : 1);
+    await session.sleep(rollMs);
+    if (session.skipped) break;
+
+    scene.classList.remove('is-rolling');
+    scene.setAttribute('aria-label', `Ki Die rolled ${roll.face}`);
+    const landedFace = scene.querySelector(`.face-${roll.face}`);
+    if (landedFace) landedFace.classList.add('is-landed');
+    scene.classList.add('is-settled');
+
+    const { triggeredExplosion } = applyDieLandedBadges(scene, meta, roll, idx, addedDie, settings);
+    playLandSound(triggeredExplosion, settings.evalMode === EVAL_MODES.POOL && roll.isSuccess);
+
+    if (settings.evalMode === EVAL_MODES.POOL) {
+      if (roll.isSuccess) runningBase += 1;
+      els.resultUnit.textContent = runningBase === 1 ? 'Success so far' : 'Successes so far';
+    } else {
+      runningBase += roll.face;
+      els.resultUnit.textContent = 'Running total';
+    }
+    els.resultNumber.textContent = String(runningBase);
+
+    if (triggeredExplosion) {
+      group.classList.add('is-exploded-chain');
+      scene.classList.add('is-bursting');
+      await session.sleep(explodeBeatMs);
+    }
+  }
+
+  if (session.skipped) {
+    renderResultInstant(updatedResult);
+  } else {
+    lastResult = updatedResult;
+    renderResultHeaderFinal(updatedResult, true);
+  }
+
+  logRollHistory(updatedResult, true);
+}
+
+async function performRoll() {
+  // Clicking Roll while rolling acts as Skip (Reveal All)
+  if (activeRoll) {
+    activeRoll.skip();
+    return;
+  }
+
+  const result = rollD6Pool({
+    diceCount: state.diceCount,
+    evalMode: state.evalMode,
+    explodeMode: activeExplodeMode(),
+    successThreshold: state.successThreshold,
+    modifier: state.modifier,
+    numberRules: state.numberRules,
+  });
+
+  if (state.rollSpeed === 'instant') {
+    playLandSound(result.totalExplosions > 0, false);
+    renderResultInstant(result);
+    logRollHistory(result);
+    return;
+  }
+
+  const session = createRollSession();
+  activeRoll = session;
+  syncRollButton();
+
+  try {
+    await animateRollSequentially(result, session);
+  } finally {
+    if (activeRoll === session) {
+      activeRoll = null;
+      syncRollButton();
+    }
+  }
+}
+
+async function performAddKiDie() {
+  if (!lastResult || activeRoll) return;
+
+  const prevResult = lastResult;
+  const { result: updatedResult, addedDie } = addKiDieToResult(prevResult, state.numberRules);
+
+  if (state.rollSpeed === 'instant') {
+    playLandSound(addedDie.explosionCount > 0, false);
+    renderResultInstant(updatedResult);
+    logRollHistory(updatedResult, true);
+    return;
+  }
+
+  const session = createRollSession();
+  activeRoll = session;
+  syncRollButton();
+
+  try {
+    await animateAddedKiDie(prevResult, updatedResult, addedDie, session);
+  } finally {
+    if (activeRoll === session) {
+      activeRoll = null;
+      syncRollButton();
+    }
+  }
+}
+
+// Event Wiring
+function updateDiceCount(next) {
+  const clamped = Math.min(100, Math.max(1, Number.parseInt(next, 10) || 1));
+  state.diceCount = clamped;
+  saveState();
+  syncControlsUI();
+}
+
+function updateModifier(next) {
+  const parsed = Number.parseInt(next, 10);
+  state.modifier = Number.isNaN(parsed) ? 0 : Math.min(999, Math.max(-999, parsed));
+  saveState();
+  syncControlsUI();
+}
+
+els.speedGroup.addEventListener('click', (e) => {
+  const btn = e.target.closest('[data-speed]');
+  if (!btn) return;
+  state.rollSpeed = btn.dataset.speed;
+  saveState();
+  syncControlsUI();
+});
+
+els.soundToggleBtn.addEventListener('click', () => {
+  state.soundEnabled = !state.soundEnabled;
+  saveState();
+  syncControlsUI();
+});
+
+els.diceDec.addEventListener('click', () => updateDiceCount(state.diceCount - 1));
+els.diceInc.addEventListener('click', () => updateDiceCount(state.diceCount + 1));
+els.diceCountInput.addEventListener('change', (e) => updateDiceCount(e.target.value));
+
+els.dicePresets.addEventListener('click', (e) => {
+  const btn = e.target.closest('[data-count]');
+  if (!btn) return;
+  updateDiceCount(btn.dataset.count);
+});
+
+els.modDec.addEventListener('click', () => updateModifier(state.modifier - 1));
+els.modInc.addEventListener('click', () => updateModifier(state.modifier + 1));
+els.modInput.addEventListener('change', (e) => updateModifier(e.target.value));
+
+els.modPresets.addEventListener('click', (e) => {
+  const btn = e.target.closest('[data-mod]');
+  if (!btn) return;
+  updateModifier(btn.dataset.mod);
+});
+
+els.rollButton.addEventListener('click', performRoll);
+els.addKiButton.addEventListener('click', performAddKiDie);
+
+els.evalModeGroup.addEventListener('click', (e) => {
+  const btn = e.target.closest('[data-eval]');
+  if (!btn) return;
+  state.evalMode = btn.dataset.eval;
+  saveState();
+  syncControlsUI();
+  renderRulesList();
+});
+
+els.thresholdPicks.addEventListener('click', (e) => {
+  const btn = e.target.closest('[data-threshold]');
+  if (!btn) return;
+  state.successThreshold = Number(btn.dataset.threshold);
+  saveState();
+  syncControlsUI();
+});
+
+els.explodeMasterToggle.addEventListener('change', () => {
+  state.explodeEnabled = els.explodeMasterToggle.checked;
+  saveState();
+  syncControlsUI();
+});
+
+els.explodeModeGroup.addEventListener('click', (e) => {
+  const btn = e.target.closest('[data-explode]');
+  if (!btn) return;
+  state.explodeMode = btn.dataset.explode;
+  state.explodeEnabled = true;
+  saveState();
+  syncControlsUI();
+});
+
+els.clearHistoryBtn.addEventListener('click', () => {
+  history = [];
+  storage.clearHistory();
+  renderHistory();
+});
+
+// Custom Number Rule Builder
+els.toggleRuleBuilderBtn.addEventListener('click', () => {
+  els.customRuleForm.hidden = !els.customRuleForm.hidden;
+  if (!els.customRuleForm.hidden) {
+    els.ruleNameInput.focus();
+  }
+});
+
+els.cancelRuleBtn.addEventListener('click', () => {
+  els.customRuleForm.hidden = true;
+  els.customRuleForm.reset();
+});
+
+els.ruleFacePicker.addEventListener('click', (e) => {
+  const btn = e.target.closest('[data-face]');
+  if (!btn) return;
+  const face = Number(btn.dataset.face);
+  if (selectedBuilderFaces.has(face)) {
+    if (selectedBuilderFaces.size > 1) {
+      selectedBuilderFaces.delete(face);
+      btn.classList.remove('is-selected');
+    }
+  } else {
+    selectedBuilderFaces.add(face);
+    btn.classList.add('is-selected');
+  }
+});
+
+els.customRuleForm.addEventListener('submit', (e) => {
+  e.preventDefault();
+  const faces = [...selectedBuilderFaces].sort((a, b) => a - b);
+  const effect = els.ruleEffectSelect.value;
+  const amount = Math.max(1, Number.parseInt(els.ruleAmountInput.value, 10) || 1);
+  const scope = els.ruleScopeSelect.value;
+  const name = els.ruleNameInput.value.trim() || `Rule on ${faces.join('/')}`;
+  const tag = els.ruleTagInput.value.trim() || name;
+
+  const newRule = createNumberRule({
+    name,
+    triggerFaces: faces,
+    scope,
+    effect,
+    amount,
+    minCount: effect === RULE_EFFECTS.FLAG_ALERT ? amount : 1,
+    tag,
+    enabled: true,
+  });
+
+  state.numberRules.push(newRule);
+  saveState();
+  renderRulesList();
+
+  els.customRuleForm.reset();
+  els.customRuleForm.hidden = true;
+});
+
+// Keyboard shortcut: Space rolls when not typing in an input
+document.addEventListener('keydown', (e) => {
+  if (e.code !== 'Space') return;
+  const tag = document.activeElement?.tagName;
+  if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || tag === 'BUTTON') {
+    return;
+  }
+  e.preventDefault();
+  performRoll();
+});
+
+// Initial render
+initEmbedMode();
+syncControlsUI();
+renderRulesList();
+renderHistory();
+
+})();
+  </script>
+</body>
+</html>
