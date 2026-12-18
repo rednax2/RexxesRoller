@@ -796,6 +796,16 @@ body.is-embedded .app-header {
   grid-template-columns: repeat(2, 1fr);
 }
 
+.segmented.cols-4 {
+  grid-template-columns: repeat(4, 1fr);
+}
+
+@media (max-width: 520px) {
+  .segmented.cols-4 {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
 .segmented button {
   border: none;
   border-radius: 7px;
@@ -1319,7 +1329,8 @@ body.is-embedded .app-header {
               </label>
             </div>
 
-            <div class="segmented" id="explode-mode-group" role="radiogroup" aria-label="Exploding dice mode">
+            <div class="segmented cols-4" id="explode-mode-group" role="radiogroup" aria-label="Exploding dice mode">
+              <button type="button" data-explode="off" aria-checked="false">Unmodified</button>
               <button type="button" data-explode="proficiency" aria-checked="false">Proficiency</button>
               <button type="button" data-explode="expertise" class="is-active" aria-checked="true">Expertise</button>
               <button type="button" data-explode="mastery" aria-checked="false">Mastery</button>
@@ -2195,7 +2206,7 @@ const EVAL_CAPTIONS = {
 };
 
 const EXPLODE_CAPTIONS = {
-  [EXPLODE_MODES.OFF]: 'Standard d6 rolls with no bonus dice.',
+  [EXPLODE_MODES.OFF]: 'Unmodified: standard d6 rolls with no exploding bonus dice.',
   [EXPLODE_MODES.PROFICIENCY]: 'Proficiency: each 6 rolls at most one bonus d6 (no chaining).',
   [EXPLODE_MODES.EXPERTISE]: 'Expertise: every 6 spawns another d6 and keeps chaining on further 6s.',
   [EXPLODE_MODES.MASTERY]: 'Mastery: every 5 or 6 spawns another d6 with unlimited chaining.',
@@ -2207,14 +2218,14 @@ const EVAL_LABELS = {
 };
 
 const EXPLODE_LABELS = {
-  [EXPLODE_MODES.OFF]: 'No Explode',
+  [EXPLODE_MODES.OFF]: 'Unmodified',
   [EXPLODE_MODES.PROFICIENCY]: 'Proficiency',
   [EXPLODE_MODES.EXPERTISE]: 'Expertise',
   [EXPLODE_MODES.MASTERY]: 'Mastery',
 };
 
 const EXPLODE_CODES = {
-  [EXPLODE_MODES.OFF]: '',
+  [EXPLODE_MODES.OFF]: 'u',
   [EXPLODE_MODES.PROFICIENCY]: 'p',
   [EXPLODE_MODES.EXPERTISE]: 'e',
   [EXPLODE_MODES.MASTERY]: 'm',
@@ -2407,11 +2418,13 @@ function loadState() {
 
   const loaded = storage.loadProfile(defaults);
   const saved = loaded.settings || {};
+  const migratedExplode = migrateExplodeMode(saved.explodeMode);
   const normalized = {
     ...defaults,
     ...saved,
     evalMode: migrateEvalMode(saved.evalMode),
-    explodeMode: migrateExplodeMode(saved.explodeMode),
+    explodeMode: migratedExplode,
+    explodeEnabled: migratedExplode === EXPLODE_MODES.OFF ? false : Boolean(saved.explodeEnabled ?? defaults.explodeEnabled),
     rollSpeed: SPEED_CONFIGS[saved.rollSpeed] ? saved.rollSpeed : defaults.rollSpeed,
     soundEnabled: typeof saved.soundEnabled === 'boolean' ? saved.soundEnabled : defaults.soundEnabled,
     numberRules: mergeBuiltinRules(saved.numberRules),
@@ -2429,6 +2442,8 @@ function loadHistory() {
 }
 
 const state = loadState();
+let lastExplodingMode =
+  state.explodeMode !== EXPLODE_MODES.OFF ? state.explodeMode : EXPLODE_MODES.EXPERTISE;
 let history = loadHistory();
 let lastResult = null;
 let selectedBuilderFaces = new Set([1]);
@@ -2690,13 +2705,11 @@ function syncControlsUI() {
   });
 
   // Explode mode controls
-  els.explodeMasterToggle.checked = state.explodeEnabled;
   const effectiveExplode = activeExplodeMode();
-  els.explodeModeGroup.style.opacity = state.explodeEnabled ? '1' : '0.45';
-  els.explodeModeGroup.style.pointerEvents = state.explodeEnabled ? 'auto' : 'none';
+  els.explodeMasterToggle.checked = effectiveExplode !== EXPLODE_MODES.OFF;
 
   els.explodeModeGroup.querySelectorAll('[data-explode]').forEach((btn) => {
-    const active = btn.dataset.explode === state.explodeMode;
+    const active = btn.dataset.explode === effectiveExplode;
     btn.classList.toggle('is-active', active);
     btn.setAttribute('aria-checked', String(active));
   });
@@ -3463,7 +3476,18 @@ els.thresholdPicks.addEventListener('click', (e) => {
 });
 
 els.explodeMasterToggle.addEventListener('change', () => {
-  state.explodeEnabled = els.explodeMasterToggle.checked;
+  if (els.explodeMasterToggle.checked) {
+    state.explodeEnabled = true;
+    if (state.explodeMode === EXPLODE_MODES.OFF) {
+      state.explodeMode = lastExplodingMode;
+    }
+  } else {
+    if (state.explodeMode !== EXPLODE_MODES.OFF) {
+      lastExplodingMode = state.explodeMode;
+    }
+    state.explodeMode = EXPLODE_MODES.OFF;
+    state.explodeEnabled = false;
+  }
   saveState();
   syncControlsUI();
 });
@@ -3471,8 +3495,18 @@ els.explodeMasterToggle.addEventListener('change', () => {
 els.explodeModeGroup.addEventListener('click', (e) => {
   const btn = e.target.closest('[data-explode]');
   if (!btn) return;
-  state.explodeMode = btn.dataset.explode;
-  state.explodeEnabled = true;
+  const nextMode = btn.dataset.explode;
+  if (nextMode === EXPLODE_MODES.OFF) {
+    if (state.explodeMode !== EXPLODE_MODES.OFF) {
+      lastExplodingMode = state.explodeMode;
+    }
+    state.explodeMode = EXPLODE_MODES.OFF;
+    state.explodeEnabled = false;
+  } else {
+    lastExplodingMode = nextMode;
+    state.explodeMode = nextMode;
+    state.explodeEnabled = true;
+  }
   saveState();
   syncControlsUI();
 });
