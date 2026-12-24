@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>RexxesRoller v2.2 — d6 TTRPG Dice Roller & Character Sheet</title>
+  <title>RexxesRoller v2.3 — d6 TTRPG Dice Roller & Character Sheet</title>
   <meta
     name="description"
     content="Modular d6 tabletop RPG dice roller with multi-mode evaluation, exploding dice variants, flat modifiers, roll history, and pluggable special number rules."
@@ -2201,11 +2201,11 @@ body.tint-special-faces .die-scene.is-exploded-trigger .die-face.is-landed .die-
 }
 
 .skills-grid-super {
-  grid-template-columns: minmax(0, 1fr) 78px;
+  grid-template-columns: minmax(0, 1fr) 44px;
 }
 
 .skills-grid-sub {
-  grid-template-columns: minmax(110px, 1.5fr) minmax(96px, 0.95fr) 64px 26px;
+  grid-template-columns: minmax(105px, 1fr) minmax(92px, 0.85fr) 48px 40px 22px;
 }
 
 .skills-table-body {
@@ -2216,7 +2216,7 @@ body.tint-special-faces .die-scene.is-exploded-trigger .die-face.is-landed .die-
 .skill-select-row {
   display: grid;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
   padding: 5px 8px;
   border-bottom: 1px solid var(--border);
   background: var(--surface);
@@ -2274,20 +2274,32 @@ body.tint-special-faces .die-scene.is-exploded-trigger .die-face.is-landed .die-
   color: var(--ink);
 }
 
-.skill-mod-input {
+.skill-mod-input,
+.skill-adv-input {
   width: 100%;
-  padding: 4px 4px;
+  padding: 4px 2px;
   border: 1px solid var(--border-strong);
   border-radius: 6px;
   background: var(--control-bg);
   color: var(--ink);
   font-family: 'JetBrains Mono', ui-monospace, monospace;
-  font-size: 0.84rem;
+  font-size: 0.8rem;
   font-weight: 700;
   text-align: center;
 }
 
-.skill-mod-input:focus {
+.skill-adv-input.is-pos {
+  color: var(--sage);
+  border-color: var(--sage-border);
+}
+
+.skill-adv-input.is-neg {
+  color: var(--crimson);
+  border-color: var(--explosion-border);
+}
+
+.skill-mod-input:focus,
+.skill-adv-input:focus {
   outline: none;
   border-color: var(--crimson);
   background: var(--control-focus-bg);
@@ -3116,7 +3128,7 @@ body.tint-special-faces .die-scene.is-exploded-trigger .die-face.is-landed .die-
         </div>
 
         <div>
-          <h1 class="app-title">d6 Tabletop Roller <span class="app-version" id="app-version">v2.2</span></h1>
+          <h1 class="app-title">d6 Tabletop Roller <span class="app-version" id="app-version">v2.3</span></h1>
           <p class="app-subtitle">Multi-mode d6 engine with exploding dice &amp; character sheet tiles</p>
         </div>
       </div>
@@ -3263,7 +3275,7 @@ body.tint-special-faces .die-scene.is-exploded-trigger .die-face.is-landed .die-
                       <input
                         id="dice-count-input"
                         type="number"
-                        min="1"
+                        min="0"
                         max="100"
                         value="3"
                         inputmode="numeric"
@@ -3364,6 +3376,7 @@ body.tint-special-faces .die-scene.is-exploded-trigger .die-face.is-landed .die-
             <div class="skills-table-head skills-grid-sub">
               <span>Subskills</span>
               <span>Prof</span>
+              <span class="skills-col-center" title="Advantage (a, aa…) or Disadvantage (d, dd…)">Adv</span>
               <span class="skills-col-center">Mod</span>
               <span class="sr-only">Remove</span>
             </div>
@@ -4013,7 +4026,7 @@ function rollD6Pool(userSettings = {}, options = {}) {
     evalMode,
     explodeMode,
     extraExplodeFaces,
-    diceCount: clampInt(userSettings.diceCount ?? DEFAULT_SETTINGS.diceCount, 1, 100, DEFAULT_SETTINGS.diceCount),
+    diceCount: clampInt(userSettings.diceCount ?? DEFAULT_SETTINGS.diceCount, 0, 100, DEFAULT_SETTINGS.diceCount),
     explodeOn: explodeThresholdForMode(explodeMode, userSettings.explodeOn),
     maxExplosionsPerDie: clampInt(
       userSettings.maxExplosionsPerDie ?? DEFAULT_SETTINGS.maxExplosionsPerDie,
@@ -4929,13 +4942,13 @@ function makeSheetId(prefix = 'sheet') {
 
 function createDefaultSubskills() {
   return [
-    { id: 'sub-resilience', name: 'Resilience', superskill: 'physical', modifier: 0, explodeMode: 'off', isDefault: true },
-    { id: 'sub-reactions', name: 'Reactions', superskill: 'physical', modifier: 0, explodeMode: 'off', isDefault: true },
-    { id: 'sub-looking', name: 'Looking', superskill: 'mental', modifier: 0, explodeMode: 'off', isDefault: true },
-    { id: 'sub-moving', name: 'Moving', superskill: 'physical', modifier: 0, explodeMode: 'off', isDefault: true },
-    { id: 'sub-attacking', name: 'Attacking', superskill: 'physical', modifier: 0, explodeMode: 'off', isDefault: true },
-    { id: 'sub-defending', name: 'Defending', superskill: 'physical', modifier: 0, explodeMode: 'off', isDefault: true },
-    { id: 'sub-moving-others', name: 'Moving Others / Things', superskill: 'physical', modifier: 0, explodeMode: 'off', isDefault: true },
+    { id: 'sub-resilience', name: 'Resilience', superskill: 'physical', modifier: 0, explodeMode: 'off', adv: '', isDefault: true },
+    { id: 'sub-reactions', name: 'Reactions', superskill: 'physical', modifier: 0, explodeMode: 'off', adv: '', isDefault: true },
+    { id: 'sub-looking', name: 'Looking', superskill: 'mental', modifier: 0, explodeMode: 'off', adv: '', isDefault: true },
+    { id: 'sub-moving', name: 'Moving', superskill: 'physical', modifier: 0, explodeMode: 'off', adv: '', isDefault: true },
+    { id: 'sub-attacking', name: 'Attacking', superskill: 'physical', modifier: 0, explodeMode: 'off', adv: '', isDefault: true },
+    { id: 'sub-defending', name: 'Defending', superskill: 'physical', modifier: 0, explodeMode: 'off', adv: '', isDefault: true },
+    { id: 'sub-moving-others', name: 'Moving Others / Things', superskill: 'physical', modifier: 0, explodeMode: 'off', adv: '', isDefault: true },
   ];
 }
 
@@ -5039,6 +5052,17 @@ function normalizeWounds(rawWounds) {
   return [];
 }
 
+function parseAdvDis(raw) {
+  const cleaned = String(raw || '').toLowerCase().replace(/[^ad]/g, '').slice(0, 24);
+  let delta = 0;
+  for (const ch of cleaned) {
+    if (ch === 'a') delta += 1;
+    else if (ch === 'd') delta -= 1;
+  }
+  const normalized = delta > 0 ? 'a'.repeat(delta) : delta < 0 ? 'd'.repeat(-delta) : '';
+  return { cleaned, delta, normalized };
+}
+
 function normalizeSubskill(raw, idx = 0) {
   const src = raw && typeof raw === 'object' ? raw : {};
   const validSuper = SUPERSKILLS.some((s) => s.id === src.superskill) ? src.superskill : 'physical';
@@ -5049,6 +5073,7 @@ function normalizeSubskill(raw, idx = 0) {
     superskill: validSuper,
     modifier: clampInt(src.modifier, -99, 99, 0),
     explodeMode: validExplode,
+    adv: parseAdvDis(src.adv).normalized,
     isDefault: Boolean(src.isDefault),
   };
 }
@@ -5391,6 +5416,10 @@ function computeSkillPairRoll(sheet, superskillId, subskillId, diceCount = 3) {
   const subskillMod = (sub.modifier ?? 0) + subskillBonus;
   const totalModifier = superskillMod + subskillMod;
 
+  const baseDice = clampInt(diceCount, 0, 100, 3);
+  const advInfo = parseAdvDis(sub.adv);
+  const effectiveDice = Math.min(100, Math.max(0, baseDice + advInfo.delta));
+
   return {
     subskillId: sub.id,
     label: sub.name || 'Unnamed Skill',
@@ -5402,7 +5431,10 @@ function computeSkillPairRoll(sheet, superskillId, subskillId, diceCount = 3) {
     subskillBonus,
     totalModifier,
     explodeMode: sub.explodeMode,
-    diceCount: clampInt(diceCount, 1, 100, 3),
+    advDelta: advInfo.delta,
+    advCode: advInfo.normalized,
+    baseDice,
+    diceCount: effectiveDice,
   };
 }
 
@@ -6133,7 +6165,11 @@ function initCharacterSheetWorkspace({ storage, getDiceCount, onSelectSkillPair 
     }
 
     // ---- Editing Mode ----
-    const pickerColor = b.nameColor || '#b53827';
+    const themeAccent =
+      (typeof getComputedStyle === 'function'
+        ? getComputedStyle(document.documentElement).getPropertyValue('--crimson').trim()
+        : '') || '#b53827';
+    const pickerColor = b.nameColor || (/^#[0-9a-fA-F]{6}$/.test(themeAccent) ? themeAccent : '#b53827');
     const subskills = sheet.skills.subskills || [];
 
     ui.bioBody.innerHTML = `
@@ -6471,8 +6507,11 @@ function initCharacterSheetWorkspace({ storage, getDiceCount, onSelectSkillPair 
       ui.skillsSelectionBar.classList.toggle('is-ready', Boolean(pair));
       if (pair) {
         const tierLabel = EXPLODE_OPTION_LABELS[pair.explodeMode] || pair.explodeMode;
+        const advPart = pair.advDelta !== 0
+          ? ` · ${pair.advCode} (${fmtSigned(pair.advDelta)}d6 → ${pair.diceCount}d6)`
+          : ` · ${pair.diceCount}d6`;
         ui.skillsSelectionText.textContent =
-          `${pair.superskillLabel} (${fmtSigned(pair.superskillMod)}) + ${pair.label} (${fmtSigned(pair.subskillMod)}) = ${fmtSigned(pair.totalModifier)} · ${tierLabel} — Ready in Dice Roller`;
+          `${pair.superskillLabel} (${fmtSigned(pair.superskillMod)}) + ${pair.label} (${fmtSigned(pair.subskillMod)}) = ${fmtSigned(pair.totalModifier)} · ${tierLabel}${advPart} — Ready in Dice Roller`;
       } else if (selectedSuperskillId) {
         const sup = SUPERSKILLS.find((s) => s.id === selectedSuperskillId);
         ui.skillsSelectionText.textContent = `${sup?.label || selectedSuperskillId} selected — now select a Subskill.`;
@@ -6527,20 +6566,27 @@ function initCharacterSheetWorkspace({ storage, getDiceCount, onSelectSkillPair 
         }
 
         const modIn = document.createElement('input');
-        modIn.type = 'number';
-        modIn.min = '-99';
-        modIn.max = '99';
+        modIn.type = 'text';
+        modIn.inputMode = 'numeric';
         modIn.className = 'skill-mod-input';
         modIn.value = String(sheet.skills.superskills[sup.id] ?? 0);
         modIn.setAttribute('aria-label', `${sup.label} modifier`);
         modIn.addEventListener('click', (e) => e.stopPropagation());
         modIn.addEventListener('input', () => {
-          const parsed = Number.parseInt(modIn.value, 10);
+          const parsed = Number.parseInt(modIn.value.trim(), 10);
           if (!Number.isNaN(parsed)) {
             sheet.skills.superskills[sup.id] = Math.min(99, Math.max(-99, parsed));
             persistSheets();
             if (selectedSuperskillId === sup.id) syncSkillSelection();
           }
+        });
+        modIn.addEventListener('change', () => {
+          const parsed = Number.parseInt(modIn.value.trim(), 10);
+          const clean = Number.isNaN(parsed) ? 0 : Math.min(99, Math.max(-99, parsed));
+          sheet.skills.superskills[sup.id] = clean;
+          modIn.value = String(clean);
+          persistSheets();
+          if (selectedSuperskillId === sup.id) syncSkillSelection();
         });
 
         row.addEventListener('click', () => {
@@ -6615,11 +6661,43 @@ function initCharacterSheetWorkspace({ storage, getDiceCount, onSelectSkillPair 
           if (selectedSubskillId === sub.id) syncSkillSelection();
         });
 
-        // Subskill Modifier
+        // Compact Advantage (a, aa...) / Disadvantage (d, dd...) input
+        const advIn = document.createElement('input');
+        advIn.type = 'text';
+        advIn.spellcheck = false;
+        advIn.className = 'skill-adv-input';
+        const initialAdv = parseAdvDis(sub.adv);
+        advIn.value = initialAdv.normalized;
+        advIn.placeholder = '—';
+        advIn.title = 'Advantage (a, aa…) adds dice; Disadvantage (d, dd…) subtracts dice';
+        advIn.setAttribute('aria-label', `${sub.name || 'Subskill'} advantage or disadvantage`);
+        const syncAdvClass = (delta) => {
+          advIn.classList.toggle('is-pos', delta > 0);
+          advIn.classList.toggle('is-neg', delta < 0);
+        };
+        syncAdvClass(initialAdv.delta);
+        advIn.addEventListener('click', (e) => e.stopPropagation());
+        advIn.addEventListener('input', () => {
+          const cleaned = advIn.value.toLowerCase().replace(/[^ad]/g, '');
+          if (advIn.value !== cleaned) advIn.value = cleaned;
+          sub.adv = cleaned;
+          syncAdvClass(parseAdvDis(cleaned).delta);
+          persistSheets();
+          if (selectedSubskillId === sub.id) syncSkillSelection();
+        });
+        advIn.addEventListener('change', () => {
+          const parsed = parseAdvDis(advIn.value);
+          sub.adv = parsed.normalized;
+          advIn.value = parsed.normalized;
+          syncAdvClass(parsed.delta);
+          persistSheets();
+          if (selectedSubskillId === sub.id) syncSkillSelection();
+        });
+
+        // Compact Subskill Modifier
         const modIn = document.createElement('input');
-        modIn.type = 'number';
-        modIn.min = '-99';
-        modIn.max = '99';
+        modIn.type = 'text';
+        modIn.inputMode = 'numeric';
         modIn.className = 'skill-mod-input';
         modIn.value = String(sub.modifier ?? 0);
         modIn.title = subBonus !== 0
@@ -6628,7 +6706,7 @@ function initCharacterSheetWorkspace({ storage, getDiceCount, onSelectSkillPair 
         modIn.setAttribute('aria-label', `${sub.name || 'Subskill'} modifier`);
         modIn.addEventListener('click', (e) => e.stopPropagation());
         modIn.addEventListener('input', () => {
-          const parsed = Number.parseInt(modIn.value, 10);
+          const parsed = Number.parseInt(modIn.value.trim(), 10);
           if (!Number.isNaN(parsed)) {
             sub.modifier = Math.min(99, Math.max(-99, parsed));
             persistSheets();
@@ -6636,6 +6714,17 @@ function initCharacterSheetWorkspace({ storage, getDiceCount, onSelectSkillPair 
             if (sub.id === sheet.bio.healthSubskillId || sub.id === 'sub-resilience') {
               renderBioTile();
             }
+          }
+        });
+        modIn.addEventListener('change', () => {
+          const parsed = Number.parseInt(modIn.value.trim(), 10);
+          const clean = Number.isNaN(parsed) ? 0 : Math.min(99, Math.max(-99, parsed));
+          sub.modifier = clean;
+          modIn.value = String(clean);
+          persistSheets();
+          if (selectedSubskillId === sub.id) syncSkillSelection();
+          if (sub.id === sheet.bio.healthSubskillId || sub.id === 'sub-resilience') {
+            renderBioTile();
           }
         });
 
@@ -6661,6 +6750,7 @@ function initCharacterSheetWorkspace({ storage, getDiceCount, onSelectSkillPair 
 
         row.appendChild(nameCell);
         row.appendChild(tierSel);
+        row.appendChild(advIn);
         row.appendChild(modIn);
         row.appendChild(delBtn);
         ui.subskillsList.appendChild(row);
@@ -7516,6 +7606,7 @@ function initCharacterSheetWorkspace({ storage, getDiceCount, onSelectSkillPair 
         superskill: 'physical',
         modifier: 0,
         explodeMode: 'off',
+        adv: '',
         isDefault: false,
       });
       persistSheets();
@@ -8648,6 +8739,12 @@ function renderResultInstant(result) {
   const { settings } = result;
 
   els.diceTray.innerHTML = '';
+  if (result.dice.length === 0) {
+    const empty = document.createElement('div');
+    empty.className = 'tray-empty';
+    empty.textContent = '0d6 rolled — flat modifier only.';
+    els.diceTray.appendChild(empty);
+  }
   result.dice.forEach((die) => {
     const group = document.createElement('div');
     group.className = 'die-group';
@@ -9053,7 +9150,7 @@ async function performRoll() {
     numberRules: state.numberRules,
   });
 
-  if (state.rollSpeed === 'instant') {
+  if (state.rollSpeed === 'instant' || result.dice.length === 0) {
     playLandSound(result.totalExplosions > 0, false);
     renderResultInstant(result);
     logRollHistory(result);
@@ -9109,11 +9206,17 @@ async function performAddKiDie() {
 }
 
 // Event Wiring
+let baseDiceCount = state.diceCount;
+let sheetWorkspace = null;
+
 function updateDiceCount(next) {
-  const clamped = Math.min(100, Math.max(1, Number.parseInt(next, 10) || 1));
+  const parsed = Number.parseInt(next, 10);
+  const clamped = Number.isNaN(parsed) ? 0 : Math.min(100, Math.max(0, parsed));
+  baseDiceCount = clamped;
   state.diceCount = clamped;
   saveState();
   syncControlsUI();
+  sheetWorkspace?.refreshSkills?.();
 }
 
 function updateModifier(next) {
@@ -9434,19 +9537,23 @@ renderRulesList();
 renderHistory();
 
 // Initialize 7-Tile Character Sheet & Snap-to-Grid Board
-initCharacterSheetWorkspace({
+sheetWorkspace = initCharacterSheetWorkspace({
   storage,
-  getDiceCount: () => state.diceCount,
+  getDiceCount: () => baseDiceCount,
   onSelectSkillPair: (payload) => {
     if (!payload) {
+      state.diceCount = baseDiceCount;
       if (els.rollerActiveSkill) {
         els.rollerActiveSkill.textContent = '';
         els.rollerActiveSkill.hidden = true;
       }
+      saveState();
+      syncControlsUI();
       return;
     }
 
     state.evalMode = EVAL_MODES.SUM;
+    state.diceCount = payload.diceCount;
     state.modifier = payload.totalModifier;
     state.explodeMode = payload.explodeMode;
     state.explodeEnabled = payload.explodeMode !== EXPLODE_MODES.OFF;
@@ -9455,7 +9562,8 @@ initCharacterSheetWorkspace({
     }
     if (els.rollerActiveSkill) {
       const modStr = payload.totalModifier >= 0 ? `+${payload.totalModifier}` : `${payload.totalModifier}`;
-      els.rollerActiveSkill.textContent = `${payload.superskillLabel} + ${payload.label} (${modStr})`;
+      const advPart = payload.advCode ? ` · ${payload.advCode}` : '';
+      els.rollerActiveSkill.textContent = `${payload.superskillLabel} + ${payload.label} (${modStr}${advPart})`;
       els.rollerActiveSkill.hidden = false;
     }
     saveState();
