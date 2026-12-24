@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>RexxesRoller — d6 Tabletop Dice Roller</title>
+  <title>RexxesRoller — d6 TTRPG Dice Roller</title>
   <meta
     name="description"
     content="Modular d6 tabletop RPG dice roller with multi-mode evaluation, exploding dice variants, flat modifiers, roll history, and pluggable special number rules."
@@ -17,29 +17,63 @@
   <style>
 :root {
   --bg: #f4efe6;
+  --bg-dot: rgba(30, 27, 23, 0.045);
   --surface: #fcfaf5;
+  --control-bg: #ffffff;
+  --control-focus-bg: #fffdf7;
   --tray: #e9e1d2;
   --tray-inset: rgba(45, 36, 24, 0.08);
   --border: #d8cebd;
   --border-strong: #bfb29d;
 
   --ink: #1e1b17;
+  --ink-on-ink: #ffffff;
   --ink-muted: #5e564a;
   --ink-subtle: #847a6c;
 
   --crimson: #b53827;
   --crimson-hover: #992d1f;
+  --crimson-shadow: #7a2317;
+  --crimson-glow: rgba(181, 56, 39, 0.24);
+  --crimson-on: #ffffff;
   --crimson-soft: #f7e4e0;
+
+  --explosion: #b53827;
+  --explosion-soft: #f7e4e0;
+  --explosion-border: rgba(181, 56, 39, 0.34);
 
   --sage: #2b6a4e;
   --sage-soft: #e2f0e8;
+  --sage-border: rgba(43, 106, 78, 0.32);
 
   --ochre: #b07318;
   --ochre-soft: #f8eed9;
+  --ochre-hover: #f3e2bf;
+  --ochre-text: #7c4f0d;
+  --ochre-shadow: #c79a4b;
+  --ochre-border: rgba(176, 115, 24, 0.48);
 
   --die-bg: #fffdf9;
+  --die-face-1: #fffdf9;
+  --die-face-2: #f3ede1;
+  --die-face-3: #ffffff;
+  --die-face-4: #ece4d5;
+  --die-face-5: #f6f0e5;
+  --die-face-6: #fdf9f1;
   --die-border: #cfc4b0;
   --die-pip: #1e1b17;
+  --die-group-bg: rgba(255, 253, 249, 0.45);
+  --die-group-border: rgba(191, 178, 157, 0.55);
+
+  --ki-die-bg: #fff6e0;
+  --ki-die-face-1: #fff6e0;
+  --ki-die-face-2: #f5ead0;
+  --ki-die-face-3: #fffaf0;
+  --ki-die-face-4: #ede0c0;
+  --ki-die-face-5: #f8eed6;
+  --ki-die-face-6: #fdf3dc;
+  --ki-die-border: #d9a441;
+  --ki-die-pip: #7c4f0d;
 
   --radius-sm: 6px;
   --radius-md: 10px;
@@ -60,7 +94,7 @@ body {
   margin: 0;
   padding: 0;
   background-color: var(--bg);
-  background-image: radial-gradient(rgba(30, 27, 23, 0.04) 1px, transparent 0);
+  background-image: radial-gradient(var(--bg-dot) 1px, transparent 0);
   background-size: 20px 20px;
   color: var(--ink);
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
@@ -104,9 +138,9 @@ body.is-embedded .app-header {
   padding: 9px 12px;
   border-radius: var(--radius-sm);
   background: var(--ochre-soft);
-  border: 1px solid rgba(176, 115, 24, 0.35);
+  border: 1px solid var(--ochre-border);
   font-size: 0.78rem;
-  color: #7c4f0d;
+  color: var(--ochre-text);
 }
 
 .storage-notice a {
@@ -120,12 +154,413 @@ body.is-embedded .app-header {
 .app-header {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
+  align-items: flex-start;
   justify-content: space-between;
-  gap: 12px;
+  gap: 14px;
   padding-bottom: 20px;
   margin-bottom: 24px;
   border-bottom: 1px solid var(--border);
+}
+
+.header-left {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+/* Top-Left Customization Dropdown */
+.custom-dropdown {
+  position: relative;
+}
+
+.btn-customize {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 11px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  border-radius: 8px;
+}
+
+.btn-customize[aria-expanded='true'] {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--ink-on-ink);
+}
+
+.customize-swatch-dot {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--die-bg) 50%, var(--crimson) 50%);
+  border: 1.5px solid var(--border-strong);
+  flex-shrink: 0;
+}
+
+.customize-caret {
+  font-size: 0.72rem;
+  opacity: 0.8;
+}
+
+.custom-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  z-index: 60;
+  width: min(376px, calc(100vw - 28px));
+  max-height: min(78vh, 640px);
+  overflow-y: auto;
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.24), 0 2px 8px rgba(0, 0, 0, 0.12);
+  padding: 14px;
+}
+
+.custom-menu[hidden] {
+  display: none;
+}
+
+.custom-menu-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 10px;
+  margin-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+}
+
+.custom-menu-title {
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.btn-xs {
+  padding: 3px 8px;
+  font-size: 0.72rem;
+}
+
+.custom-section {
+  padding-bottom: 12px;
+  margin-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+}
+
+.custom-section:last-child {
+  padding-bottom: 0;
+  margin-bottom: 0;
+  border-bottom: none;
+}
+
+.custom-section-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.custom-section-label {
+  display: block;
+  font-size: 0.71rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ink-muted);
+  margin-bottom: 8px;
+}
+
+.theme-presets-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.preset-chip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: var(--bg);
+  color: var(--ink);
+  font-size: 0.73rem;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: left;
+  transition: border-color 0.14s ease, transform 0.1s ease;
+}
+
+.preset-chip:hover {
+  border-color: var(--border-strong);
+}
+
+.preset-chip.is-active {
+  border-color: var(--crimson);
+  box-shadow: 0 0 0 1px var(--crimson);
+}
+
+.preset-dots {
+  display: inline-flex;
+  flex-shrink: 0;
+}
+
+.preset-dots span {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  border: 1px solid rgba(128, 128, 128, 0.35);
+}
+
+.preset-dots span + span {
+  margin-left: -3px;
+}
+
+.saved-presets-block {
+  margin-top: 9px;
+  padding-top: 9px;
+  border-top: 1px dashed var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.save-preset-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.preset-name-input {
+  flex: 1;
+  min-width: 0;
+  height: 28px;
+  padding: 0 8px;
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
+  background: var(--control-bg);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 0.74rem;
+  font-weight: 500;
+}
+
+.preset-name-input:focus {
+  outline: none;
+  border-color: var(--crimson);
+  background: var(--control-focus-bg);
+}
+
+.preset-name-input::placeholder {
+  color: var(--ink-subtle);
+}
+
+.saved-presets-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.saved-presets-list[hidden] {
+  display: none;
+}
+
+.saved-preset-item {
+  display: inline-flex;
+  align-items: stretch;
+  max-width: 100%;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: var(--bg);
+  overflow: hidden;
+  transition: border-color 0.14s ease;
+}
+
+.saved-preset-item:hover {
+  border-color: var(--border-strong);
+}
+
+.saved-preset-item.is-active {
+  border-color: var(--crimson);
+  box-shadow: 0 0 0 1px var(--crimson);
+}
+
+.saved-preset-apply {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 7px;
+  border: none;
+  background: transparent;
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 0.73rem;
+  font-weight: 600;
+  cursor: pointer;
+  min-width: 0;
+}
+
+.saved-preset-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 132px;
+}
+
+.saved-preset-delete {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 6px;
+  border: none;
+  border-left: 1px solid var(--border);
+  background: transparent;
+  color: var(--ink-subtle);
+  font-size: 0.84rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: background 0.14s ease, color 0.14s ease;
+}
+
+.saved-preset-delete:hover {
+  background: var(--crimson-soft);
+  color: var(--crimson);
+}
+
+.color-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.color-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7px;
+}
+
+@media (max-width: 420px) {
+  .color-grid-3 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.color-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--ink-muted);
+}
+
+.color-input-wrap {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  height: 30px;
+  padding: 2px 6px 2px 3px;
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
+  background: var(--control-bg);
+}
+
+.color-input-wrap input[type='color'] {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 22px;
+  height: 22px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 0;
+  background: transparent;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.color-input-wrap input[type='color']::-webkit-color-swatch-wrapper {
+  padding: 0;
+}
+
+.color-input-wrap input[type='color']::-webkit-color-swatch {
+  border: none;
+  border-radius: 3px;
+}
+
+.color-input-wrap input[type='color']::-moz-color-swatch {
+  border: none;
+  border-radius: 3px;
+}
+
+.hex-input {
+  width: 100%;
+  min-width: 0;
+  border: none;
+  background: transparent;
+  color: var(--ink);
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 0;
+}
+
+.hex-input:focus {
+  outline: none;
+}
+
+.override-block {
+  padding: 9px 10px;
+  border-radius: 8px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+}
+
+.override-block + .override-block {
+  margin-top: 8px;
+}
+
+.override-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--ink);
+  margin-bottom: 6px;
+}
+
+.override-hint {
+  margin: 0 0 8px;
+  font-size: 0.7rem;
+  color: var(--ink-subtle);
+  line-height: 1.35;
+}
+
+.switch.switch-sm {
+  width: 34px;
+  height: 19px;
+  margin-top: 0;
+}
+
+.switch.switch-sm .switch-slider::before {
+  width: 13px;
+  height: 13px;
+}
+
+.switch.switch-sm input:checked + .switch-slider::before {
+  transform: translateX(15px);
+}
+
+.is-sub-disabled {
+  opacity: 0.45;
+  pointer-events: none;
 }
 
 .app-title {
@@ -175,28 +610,31 @@ body.is-embedded .app-header {
   border: 1.5px solid var(--ochre);
   border-radius: var(--radius-md);
   background: var(--ochre-soft);
-  color: #7c4f0d;
+  color: var(--ochre-text);
   font-size: 0.88rem;
   font-weight: 700;
   letter-spacing: 0.01em;
   cursor: pointer;
-  box-shadow: 0 2px 0 #c79a4b;
+  box-shadow: 0 2px 0 var(--ochre-shadow);
   transition: transform 0.1s ease, background-color 0.14s ease, box-shadow 0.14s ease, opacity 0.14s ease;
   white-space: nowrap;
   width: 100%;
 }
 
 .btn-ki:hover:not(:disabled) {
-  background: #f3e2bf;
+  background: var(--ochre-hover);
 }
 
 .btn-ki:active:not(:disabled) {
   transform: translateY(1px);
-  box-shadow: 0 1px 0 #c79a4b;
+  box-shadow: 0 1px 0 var(--ochre-shadow);
 }
 
 .btn-ki:disabled {
-  opacity: 0.45;
+  background: var(--bg);
+  border-color: var(--border-strong);
+  color: var(--ink-subtle);
+  opacity: 0.65;
   cursor: not-allowed;
   box-shadow: none;
 }
@@ -268,7 +706,7 @@ body.is-embedded .app-header {
   align-items: stretch;
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-md);
-  background: #ffffff;
+  background: var(--control-bg);
   overflow: hidden;
   height: 44px;
 }
@@ -308,7 +746,7 @@ body.is-embedded .app-header {
 
 .stepper input:focus {
   outline: none;
-  background: #fffdf7;
+  background: var(--control-focus-bg);
 }
 
 .quick-picks {
@@ -334,13 +772,13 @@ body.is-embedded .app-header {
 .chip-btn:hover {
   border-color: var(--border-strong);
   color: var(--ink);
-  background: #ffffff;
+  background: var(--control-bg);
 }
 
 .chip-btn.is-active {
   background: var(--ink);
   border-color: var(--ink);
-  color: #ffffff;
+  color: var(--ink-on-ink);
 }
 
 .btn-roll {
@@ -349,12 +787,12 @@ body.is-embedded .app-header {
   border: none;
   border-radius: var(--radius-md);
   background: var(--crimson);
-  color: #ffffff;
+  color: var(--crimson-on);
   font-size: 0.96rem;
   font-weight: 700;
   letter-spacing: 0.01em;
   cursor: pointer;
-  box-shadow: 0 2px 0 #7a2317, 0 4px 12px rgba(181, 56, 39, 0.24);
+  box-shadow: 0 2px 0 var(--crimson-shadow), 0 4px 12px var(--crimson-glow);
   transition: transform 0.1s ease, background-color 0.14s ease, box-shadow 0.14s ease;
   white-space: nowrap;
   width: 100%;
@@ -366,7 +804,7 @@ body.is-embedded .app-header {
 
 .btn-roll:active {
   transform: translateY(1px);
-  box-shadow: 0 1px 0 #7a2317;
+  box-shadow: 0 1px 0 var(--crimson-shadow);
 }
 
 /* Result Banner & Dice Tray */
@@ -445,16 +883,17 @@ body.is-embedded .app-header {
 
 .speed-group button.is-active {
   background: var(--ink);
-  color: #ffffff;
+  color: var(--ink-on-ink);
 }
 
 .btn-roll.is-skipping {
   background: var(--ink);
-  box-shadow: 0 2px 0 #000000, 0 4px 12px rgba(30, 27, 23, 0.22);
+  color: var(--ink-on-ink);
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.45), 0 4px 12px rgba(0, 0, 0, 0.22);
 }
 
 .btn-roll.is-skipping:hover {
-  background: #332e28;
+  filter: brightness(1.12);
 }
 
 @keyframes totalPop {
@@ -505,13 +944,13 @@ body.is-embedded .app-header {
 }
 
 .rule-alert.severity-danger {
-  background: var(--crimson-soft);
-  color: var(--crimson);
+  background: var(--explosion-soft);
+  color: var(--explosion);
 }
 
 .rule-alert.severity-warning {
   background: var(--ochre-soft);
-  color: #8c590f;
+  color: var(--ochre-text);
 }
 
 .rule-alert.severity-success {
@@ -568,19 +1007,19 @@ body.is-embedded .app-header {
   gap: 8px;
   padding: 8px 9px 6px;
   border-radius: 11px;
-  background: rgba(255, 253, 249, 0.45);
-  border: 1px solid rgba(191, 178, 157, 0.55);
+  background: var(--die-group-bg);
+  border: 1px solid var(--die-group-border);
   transition: background-color 0.25s ease, border-color 0.25s ease;
 }
 
 .die-group.is-exploded-chain {
-  background: rgba(247, 228, 224, 0.58);
-  border-color: rgba(181, 56, 39, 0.32);
+  background: var(--explosion-soft);
+  border-color: var(--explosion-border);
 }
 
 .die-group.is-ki-group {
-  background: rgba(248, 238, 217, 0.78);
-  border-color: rgba(176, 115, 24, 0.48);
+  background: var(--ochre-soft);
+  border-color: var(--ochre-border);
 }
 
 @keyframes arrowPop {
@@ -598,7 +1037,7 @@ body.is-embedded .app-header {
   font-family: 'JetBrains Mono', ui-monospace, monospace;
   font-size: 0.84rem;
   font-weight: 700;
-  color: var(--crimson);
+  color: var(--explosion);
   user-select: none;
   animation: arrowPop 0.2s ease both;
 }
@@ -625,7 +1064,7 @@ body.is-embedded .app-header {
   bottom: -6px;
   height: 10px;
   border-radius: 50%;
-  background: radial-gradient(ellipse at center, rgba(30, 27, 23, 0.26) 0%, rgba(30, 27, 23, 0) 72%);
+  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.3) 0%, rgba(0, 0, 0, 0) 72%);
   transform: scale(0.95);
   opacity: 0.9;
   transition: transform 0.28s ease, opacity 0.28s ease;
@@ -652,7 +1091,7 @@ body.is-embedded .app-header {
   position: absolute;
   inset: -4px;
   border-radius: 14px;
-  border: 2.5px solid var(--crimson);
+  border: 2.5px solid var(--explosion);
   opacity: 0;
   pointer-events: none;
 }
@@ -697,7 +1136,7 @@ body.is-embedded .app-header {
   border-radius: 9px;
   background: var(--die-bg);
   border: 1.5px solid var(--die-border);
-  box-shadow: inset 0 0 8px rgba(30, 27, 23, 0.06);
+  box-shadow: inset 0 0 8px rgba(0, 0, 0, 0.08);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -705,26 +1144,55 @@ body.is-embedded .app-header {
   -webkit-backface-visibility: hidden;
 }
 
-.die-face.face-1 { transform: rotateY(0deg) translateZ(26px); background: #fffdf9; }
-.die-face.face-6 { transform: rotateY(180deg) translateZ(26px); background: #fdf9f1; }
-.die-face.face-2 { transform: rotateY(90deg) translateZ(26px); background: #f3ede1; }
-.die-face.face-5 { transform: rotateY(-90deg) translateZ(26px); background: #f6f0e5; }
-.die-face.face-3 { transform: rotateX(90deg) translateZ(26px); background: #ffffff; }
-.die-face.face-4 { transform: rotateX(-90deg) translateZ(26px); background: #ece4d5; }
+.die-face.face-1 { transform: rotateY(0deg) translateZ(26px); background: var(--die-face-1); }
+.die-face.face-6 { transform: rotateY(180deg) translateZ(26px); background: var(--die-face-6); }
+.die-face.face-2 { transform: rotateY(90deg) translateZ(26px); background: var(--die-face-2); }
+.die-face.face-5 { transform: rotateY(-90deg) translateZ(26px); background: var(--die-face-5); }
+.die-face.face-3 { transform: rotateX(90deg) translateZ(26px); background: var(--die-face-3); }
+.die-face.face-4 { transform: rotateX(-90deg) translateZ(26px); background: var(--die-face-4); }
 
+/* Ki Die Custom Face & Dot Colors (when enabled via body.ki-custom-colors) */
+body.ki-custom-colors .die-group.is-ki-group .die-face {
+  border-color: var(--ki-die-border);
+}
+body.ki-custom-colors .die-group.is-ki-group .die-face.face-1 { background: var(--ki-die-face-1); }
+body.ki-custom-colors .die-group.is-ki-group .die-face.face-6 { background: var(--ki-die-face-6); }
+body.ki-custom-colors .die-group.is-ki-group .die-face.face-2 { background: var(--ki-die-face-2); }
+body.ki-custom-colors .die-group.is-ki-group .die-face.face-5 { background: var(--ki-die-face-5); }
+body.ki-custom-colors .die-group.is-ki-group .die-face.face-3 { background: var(--ki-die-face-3); }
+body.ki-custom-colors .die-group.is-ki-group .die-face.face-4 { background: var(--ki-die-face-4); }
+body.ki-custom-colors .die-group.is-ki-group .die-pip {
+  fill: var(--ki-die-pip);
+}
+
+/* Explosion & Success Border Indicators (always active) */
 .die-scene.is-success .die-face.is-landed {
   border-color: var(--sage);
-  background: #f2faf5;
+  border-width: 2px;
 }
 
 .die-scene.is-exploded-trigger .die-face.is-landed {
-  border-color: var(--crimson);
-  background: #fff5f3;
+  border-color: var(--explosion);
+  border-width: 2px;
 }
 
 .die-scene.is-bonus .die-face.is-landed {
   border-style: dashed;
-  border-color: var(--crimson);
+  border-color: var(--explosion);
+}
+
+/* Optional Face & Dot Tint Override (when user toggles Highlight Exploded & Hit Dice Faces) */
+body.tint-special-faces .die-scene.is-success .die-face.is-landed {
+  background: var(--sage-soft);
+}
+body.tint-special-faces .die-scene.is-success .die-face.is-landed .die-pip {
+  fill: var(--sage);
+}
+body.tint-special-faces .die-scene.is-exploded-trigger .die-face.is-landed {
+  background: var(--explosion-soft);
+}
+body.tint-special-faces .die-scene.is-exploded-trigger .die-face.is-landed .die-pip {
+  fill: var(--explosion);
 }
 
 .die-svg {
@@ -735,14 +1203,6 @@ body.is-embedded .app-header {
 
 .die-pip {
   fill: var(--die-pip);
-}
-
-.die-scene.is-success .die-face.is-landed .die-pip {
-  fill: var(--sage);
-}
-
-.die-scene.is-exploded-trigger .die-face.is-landed .die-pip {
-  fill: var(--crimson);
 }
 
 .die-meta {
@@ -758,11 +1218,11 @@ body.is-embedded .app-header {
 }
 
 .die-meta.is-crimson {
-  color: var(--crimson);
+  color: var(--explosion);
 }
 
 .die-meta.is-ochre {
-  color: #8c590f;
+  color: var(--ochre);
 }
 
 .die-meta.is-sage {
@@ -823,9 +1283,9 @@ body.is-embedded .app-header {
 }
 
 .segmented button.is-active {
-  background: #ffffff;
+  background: var(--control-bg);
   color: var(--ink);
-  box-shadow: 0 1px 3px rgba(30, 27, 23, 0.1);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.14);
 }
 
 .mode-pills {
@@ -854,7 +1314,7 @@ body.is-embedded .app-header {
 .mode-pill.is-active {
   background: var(--ink);
   border-color: var(--ink);
-  color: #ffffff;
+  color: var(--ink-on-ink);
 }
 
 .sub-control {
@@ -890,7 +1350,7 @@ body.is-embedded .app-header {
 }
 
 .toggle-row + .toggle-row {
-  border-top: 1px solid rgba(216, 206, 189, 0.6);
+  border-top: 1px solid var(--border);
 }
 
 .toggle-row.is-mode-inactive .toggle-title,
@@ -920,7 +1380,7 @@ body.is-embedded .app-header {
 
 .rule-mode-pill.is-active {
   background: var(--sage-soft);
-  border-color: rgba(43, 106, 78, 0.3);
+  border-color: var(--sage-border);
   color: var(--sage);
 }
 
@@ -940,7 +1400,7 @@ body.is-embedded .app-header {
   height: 26px;
   border: 1px solid var(--border-strong);
   border-radius: 6px;
-  background: #ffffff;
+  background: var(--control-bg);
   overflow: hidden;
 }
 
@@ -969,6 +1429,52 @@ body.is-embedded .app-header {
   font-weight: 700;
   color: var(--ink);
   background: transparent;
+}
+
+.precision-inputs-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.precision-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.73rem;
+  font-weight: 600;
+  color: var(--ink-muted);
+}
+
+.precision-text-input {
+  width: 104px;
+  height: 30px;
+  padding: 0 8px;
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
+  background: var(--control-bg);
+  color: var(--ink);
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.precision-text-input:focus {
+  outline: none;
+  border-color: var(--ink);
+  background: var(--control-focus-bg);
+}
+
+.settings-group.is-disabled-section .segmented,
+.settings-group.is-disabled-section .switch {
+  opacity: 0.48;
+  cursor: not-allowed;
+}
+
+.settings-group.is-disabled-section .segmented button:disabled,
+.settings-group.is-disabled-section .switch input:disabled + .switch-slider {
+  cursor: not-allowed;
 }
 
 .toggle-desc {
@@ -1191,10 +1697,175 @@ body.is-embedded .app-header {
 <body>
   <main class="app-shell">
     <header class="app-header">
-      <div>
-        <h1 class="app-title">d6 Tabletop Roller</h1>
-        <p class="app-subtitle">Multi-mode d6 engine with exploding dice &amp; pluggable number rules</p>
+      <div class="header-left">
+        <div class="custom-dropdown" id="custom-dropdown">
+          <button
+            type="button"
+            id="custom-toggle-btn"
+            class="btn-subtle btn-customize"
+            aria-expanded="false"
+            aria-controls="custom-menu"
+          >
+            <span class="customize-swatch-dot" aria-hidden="true"></span>
+            <span>Customization</span>
+            <span class="customize-caret" aria-hidden="true">▾</span>
+          </button>
+
+          <div id="custom-menu" class="custom-menu" role="dialog" aria-label="Color and theme customization" hidden>
+            <div class="custom-menu-header">
+              <span class="custom-menu-title">Appearance &amp; Colors</span>
+              <button type="button" id="custom-reset-btn" class="btn-subtle btn-xs">Reset Defaults</button>
+            </div>
+
+            <div class="custom-section">
+              <span class="custom-section-label">Theme Presets</span>
+              <div class="theme-presets-grid" id="theme-presets-grid"></div>
+
+              <div class="saved-presets-block">
+                <div class="save-preset-row">
+                  <input
+                    type="text"
+                    id="preset-name-input"
+                    class="preset-name-input"
+                    placeholder="Save current theme as…"
+                    maxlength="28"
+                    spellcheck="false"
+                    aria-label="Custom preset name"
+                  />
+                  <button type="button" id="save-preset-btn" class="btn-subtle btn-xs">Save Preset</button>
+                </div>
+                <div class="saved-presets-list" id="saved-presets-list" hidden></div>
+              </div>
+            </div>
+
+            <div class="custom-section">
+              <span class="custom-section-label">Site Theme</span>
+              <div class="color-grid-2">
+                <label class="color-field">
+                  <span>Background</span>
+                  <div class="color-input-wrap">
+                    <input type="color" id="color-bg" value="#f4efe6" />
+                    <input type="text" id="hex-bg" class="hex-input" value="#f4efe6" maxlength="7" spellcheck="false" aria-label="Background hex color" />
+                  </div>
+                </label>
+                <label class="color-field">
+                  <span>Panels / Cards</span>
+                  <div class="color-input-wrap">
+                    <input type="color" id="color-surface" value="#fcfaf5" />
+                    <input type="text" id="hex-surface" class="hex-input" value="#fcfaf5" maxlength="7" spellcheck="false" aria-label="Panels hex color" />
+                  </div>
+                </label>
+                <label class="color-field">
+                  <span>Text</span>
+                  <div class="color-input-wrap">
+                    <input type="color" id="color-ink" value="#1e1b17" />
+                    <input type="text" id="hex-ink" class="hex-input" value="#1e1b17" maxlength="7" spellcheck="false" aria-label="Text hex color" />
+                  </div>
+                </label>
+                <label class="color-field">
+                  <span>Primary Accent</span>
+                  <div class="color-input-wrap">
+                    <input type="color" id="color-accent" value="#b53827" />
+                    <input type="text" id="hex-accent" class="hex-input" value="#b53827" maxlength="7" spellcheck="false" aria-label="Accent hex color" />
+                  </div>
+                </label>
+              </div>
+            </div>
+
+            <div class="custom-section">
+              <span class="custom-section-label">Standard Dice</span>
+              <div class="color-grid-2">
+                <label class="color-field">
+                  <span>Dice Body</span>
+                  <div class="color-input-wrap">
+                    <input type="color" id="color-die-body" value="#fffdf9" />
+                    <input type="text" id="hex-die-body" class="hex-input" value="#fffdf9" maxlength="7" spellcheck="false" aria-label="Dice body hex color" />
+                  </div>
+                </label>
+                <label class="color-field">
+                  <span>Dice Dots</span>
+                  <div class="color-input-wrap">
+                    <input type="color" id="color-die-pip" value="#1e1b17" />
+                    <input type="text" id="hex-die-pip" class="hex-input" value="#1e1b17" maxlength="7" spellcheck="false" aria-label="Dice dots hex color" />
+                  </div>
+                </label>
+              </div>
+            </div>
+
+            <div class="custom-section">
+              <div class="custom-section-row">
+                <span class="custom-section-label" style="margin-bottom: 0;">Special Dice Color Overrides</span>
+              </div>
+
+              <div class="override-block">
+                <div class="override-header">
+                  <span>Highlight Exploded &amp; Hit Dice Faces</span>
+                  <label class="switch switch-sm" title="Tint landed exploded or success dice faces with their special colors">
+                    <input type="checkbox" id="override-face-tint" />
+                    <span class="switch-slider"></span>
+                  </label>
+                </div>
+                <p class="override-hint">When off, cubes keep your custom Dice Body &amp; Dots and show explosions/hits via borders, rings &amp; badges.</p>
+                <div class="color-grid-2">
+                  <label class="color-field">
+                    <span>Explosion Color</span>
+                    <div class="color-input-wrap">
+                      <input type="color" id="color-explosion" value="#b53827" />
+                      <input type="text" id="hex-explosion" class="hex-input" value="#b53827" maxlength="7" spellcheck="false" aria-label="Explosion hex color" />
+                    </div>
+                  </label>
+                  <label class="color-field">
+                    <span>Success Color</span>
+                    <div class="color-input-wrap">
+                      <input type="color" id="color-success" value="#2b6a4e" />
+                      <input type="text" id="hex-success" class="hex-input" value="#2b6a4e" maxlength="7" spellcheck="false" aria-label="Success hex color" />
+                    </div>
+                  </label>
+                </div>
+              </div>
+
+              <div class="override-block">
+                <div class="override-header">
+                  <span>Custom Ki Die Colors</span>
+                  <label class="switch switch-sm" title="Use dedicated body, dots, and accent colors for Ki Dice">
+                    <input type="checkbox" id="override-ki-custom" checked />
+                    <span class="switch-slider"></span>
+                  </label>
+                </div>
+                <div class="color-grid-3" id="ki-colors-grid">
+                  <label class="color-field">
+                    <span>Ki Body</span>
+                    <div class="color-input-wrap">
+                      <input type="color" id="color-ki-body" value="#fff6e0" />
+                      <input type="text" id="hex-ki-body" class="hex-input" value="#fff6e0" maxlength="7" spellcheck="false" aria-label="Ki die body hex color" />
+                    </div>
+                  </label>
+                  <label class="color-field">
+                    <span>Ki Dots</span>
+                    <div class="color-input-wrap">
+                      <input type="color" id="color-ki-pip" value="#7c4f0d" />
+                      <input type="text" id="hex-ki-pip" class="hex-input" value="#7c4f0d" maxlength="7" spellcheck="false" aria-label="Ki die dots hex color" />
+                    </div>
+                  </label>
+                  <label class="color-field">
+                    <span>Ki Accent</span>
+                    <div class="color-input-wrap">
+                      <input type="color" id="color-ki-accent" value="#b07318" />
+                      <input type="text" id="hex-ki-accent" class="hex-input" value="#b07318" maxlength="7" spellcheck="false" aria-label="Ki accent hex color" />
+                    </div>
+                  </label>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <h1 class="app-title">d6 Tabletop Roller</h1>
+          <p class="app-subtitle">Multi-mode d6 engine with exploding dice &amp; pluggable number rules</p>
+        </div>
       </div>
+
       <div class="header-controls">
         <div class="speed-group" id="speed-group" role="radiogroup" aria-label="Roll animation speed">
           <button type="button" data-speed="dramatic" class="is-active" aria-checked="true">Dramatic</button>
@@ -1224,7 +1895,7 @@ body.is-embedded .app-header {
             <span id="result-number" class="result-number">—</span>
             <span id="result-unit" class="result-unit">Ready to roll</span>
           </div>
-          <div id="result-breakdown" class="result-breakdown">3d6e · Sum · Expertise</div>
+          <div id="result-breakdown" class="result-breakdown">Sum · 3d6e</div>
         </div>
 
         <div id="alerts-list" class="alerts-list"></div>
@@ -1243,60 +1914,9 @@ body.is-embedded .app-header {
 
       <!-- Middle: Two-column Settings & Rules -->
       <div class="settings-columns">
-        <!-- Left: Dice Count, Flat Modifier, Evaluation Mode, Exploding Dice -->
+        <!-- Left: Evaluation Mode, Dice Count & Flat Modifier, Exploding Dice -->
         <section class="panel" aria-label="Dice pool and roll modes">
-          <div class="settings-group">
-            <div class="roll-controls-grid">
-              <div>
-                <label class="field-label" for="dice-count-input">Number of d6</label>
-                <div class="stepper">
-                  <button type="button" id="dice-dec" aria-label="Decrease dice count">−</button>
-                  <input
-                    id="dice-count-input"
-                    type="number"
-                    min="1"
-                    max="100"
-                    value="3"
-                    inputmode="numeric"
-                  />
-                  <button type="button" id="dice-inc" aria-label="Increase dice count">+</button>
-                </div>
-                <div class="quick-picks" id="dice-presets" aria-label="Quick dice counts">
-                  <button type="button" class="chip-btn" data-count="1">1d6</button>
-                  <button type="button" class="chip-btn" data-count="2">2d6</button>
-                  <button type="button" class="chip-btn is-active" data-count="3">3d6</button>
-                  <button type="button" class="chip-btn" data-count="4">4d6</button>
-                  <button type="button" class="chip-btn" data-count="6">6d6</button>
-                  <button type="button" class="chip-btn" data-count="8">8d6</button>
-                </div>
-              </div>
-
-              <div>
-                <label class="field-label" for="modifier-input">Flat Modifier</label>
-                <div class="stepper">
-                  <button type="button" id="mod-dec" aria-label="Decrease modifier">−</button>
-                  <input
-                    id="modifier-input"
-                    type="number"
-                    min="-999"
-                    max="999"
-                    value="0"
-                    inputmode="numeric"
-                  />
-                  <button type="button" id="mod-inc" aria-label="Increase modifier">+</button>
-                </div>
-                <div class="quick-picks" id="mod-presets" aria-label="Quick modifiers">
-                  <button type="button" class="chip-btn" data-mod="-2">-2</button>
-                  <button type="button" class="chip-btn" data-mod="-1">-1</button>
-                  <button type="button" class="chip-btn is-active" data-mod="0">0</button>
-                  <button type="button" class="chip-btn" data-mod="1">+1</button>
-                  <button type="button" class="chip-btn" data-mod="2">+2</button>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Evaluation Mode -->
+          <!-- Evaluation Mode (Top) -->
           <div class="settings-group">
             <h2 class="section-heading">1. Evaluation Mode</h2>
             <div class="segmented cols-2" id="eval-mode-group" role="radiogroup" aria-label="Evaluation Mode">
@@ -1319,8 +1939,45 @@ body.is-embedded .app-header {
             <p id="eval-caption" class="mode-caption">Adds all rolled dice together plus your flat modifier.</p>
           </div>
 
-          <!-- Exploding Dice Mode -->
+          <!-- Number of d6 & Flat Modifier -->
           <div class="settings-group">
+            <div class="roll-controls-grid">
+              <div>
+                <label class="field-label" for="dice-count-input">Number of d6</label>
+                <div class="stepper">
+                  <button type="button" id="dice-dec" aria-label="Decrease dice count">−</button>
+                  <input
+                    id="dice-count-input"
+                    type="number"
+                    min="1"
+                    max="100"
+                    value="3"
+                    inputmode="numeric"
+                  />
+                  <button type="button" id="dice-inc" aria-label="Increase dice count">+</button>
+                </div>
+              </div>
+
+              <div>
+                <label class="field-label" for="modifier-input">Flat Modifier</label>
+                <div class="stepper">
+                  <button type="button" id="mod-dec" aria-label="Decrease modifier">−</button>
+                  <input
+                    id="modifier-input"
+                    type="number"
+                    min="-999"
+                    max="999"
+                    value="0"
+                    inputmode="numeric"
+                  />
+                  <button type="button" id="mod-inc" aria-label="Increase modifier">+</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Exploding Dice Mode -->
+          <div class="settings-group" id="explode-settings-group">
             <div class="section-heading">
               <span>2. Exploding Dice</span>
               <label class="switch" title="Toggle exploding dice on or off">
@@ -1347,84 +2004,9 @@ body.is-embedded .app-header {
           <div class="settings-group">
             <div class="section-heading">
               <span>3. Special Number Rules</span>
-              <button type="button" id="toggle-rule-builder-btn" class="btn-subtle">+ Add Rule</button>
             </div>
 
             <div id="rules-list"></div>
-
-            <form id="custom-rule-form" class="custom-rule-form" hidden>
-              <div>
-                <label class="field-label" for="rule-name-input">Rule Name</label>
-                <input
-                  id="rule-name-input"
-                  class="text-input"
-                  type="text"
-                  placeholder="e.g., Lucky 3s or Fumble on 2"
-                  required
-                />
-              </div>
-
-              <div>
-                <span class="field-label">Trigger on Face(s)</span>
-                <div class="face-picker" id="rule-face-picker">
-                  <button type="button" class="face-check is-selected" data-face="1">1</button>
-                  <button type="button" class="face-check" data-face="2">2</button>
-                  <button type="button" class="face-check" data-face="3">3</button>
-                  <button type="button" class="face-check" data-face="4">4</button>
-                  <button type="button" class="face-check" data-face="5">5</button>
-                  <button type="button" class="face-check" data-face="6">6</button>
-                </div>
-              </div>
-
-              <div class="form-row-2">
-                <div>
-                  <label class="field-label" for="rule-effect-select">Effect</label>
-                  <select id="rule-effect-select" class="select-input">
-                    <option value="flag_alert">Flag / Tag Alert</option>
-                    <option value="add_result">Add (+Amount)</option>
-                    <option value="subtract_result">Subtract (-Amount)</option>
-                    <option value="reroll_once">Reroll Once</option>
-                  </select>
-                </div>
-                <div>
-                  <label class="field-label" for="rule-amount-input">Amount / Min</label>
-                  <input
-                    id="rule-amount-input"
-                    class="text-input"
-                    type="number"
-                    min="1"
-                    max="20"
-                    value="1"
-                  />
-                </div>
-              </div>
-
-              <div class="form-row-2">
-                <div>
-                  <label class="field-label" for="rule-scope-select">Applies To</label>
-                  <select id="rule-scope-select" class="select-input">
-                    <option value="all">All rolled dice</option>
-                    <option value="initial">Initial dice only</option>
-                  </select>
-                </div>
-                <div>
-                  <label class="field-label" for="rule-tag-input">Badge Label</label>
-                  <input
-                    id="rule-tag-input"
-                    class="text-input"
-                    type="text"
-                    placeholder="Trigger"
-                  />
-                </div>
-              </div>
-
-              <div style="display: flex; gap: 8px; justify-content: flex-end;">
-                <button type="button" id="cancel-rule-btn" class="btn-subtle">Cancel</button>
-                <button type="submit" class="btn-subtle" style="background: var(--ink); color: #fff; border-color: var(--ink);">
-                  Save Rule
-                </button>
-              </div>
-            </form>
           </div>
         </aside>
       </div>
@@ -1443,9 +2025,7 @@ body.is-embedded .app-header {
   </main>
 
   <script>
-(() => {
-/* === roller.js === */
-
+(function () {
 /**
  * Core d6 TTRPG Dice Engine
  * -------------------------
@@ -1474,8 +2054,10 @@ const EXPLODE_MODES = Object.freeze({
 const RULE_EFFECTS = Object.freeze({
   SUBTRACT_RESULT: 'subtract_result',
   ADD_RESULT: 'add_result',
+  ADD_ON_EXACT_SUM: 'add_on_exact_sum',
   REROLL_ONCE: 'reroll_once',
   FLAG_ALERT: 'flag_alert',
+  EXPLODE_ON_FACES: 'explode_on_faces',
   CUSTOM: 'custom',
 });
 
@@ -1486,36 +2068,29 @@ const RULE_EFFECTS = Object.freeze({
  */
 const BUILTIN_NUMBER_RULES = [
   {
-    id: 'ones-cancel',
-    name: '1s Subtract (-1)',
-    description: 'Each 1 subtracts 1 from the final total (or cancels 1 success in Pool mode).',
+    id: 'precision',
+    name: 'Precision',
+    description: 'While in Sum Total mode, if the total rolled across all dice (excluding modifiers, including explosions) equals your vital number, add an extra flat modifier.',
+    onlyEvalModes: [EVAL_MODES.SUM],
+    effect: RULE_EFFECTS.ADD_ON_EXACT_SUM,
+    targetSum: 10,
+    amount: 3,
+    configurableTargetSum: true,
+    configurableAmount: true,
+    allowSignedAmount: true,
+    tag: 'Precision',
+    enabled: false,
+  },
+  {
+    id: 'savant',
+    name: 'Savant',
+    description: 'While in Sum Total mode, dice also explode when rolling your chosen face (follows your Exploding Dice tier).',
     triggerFaces: [1],
     scope: 'all',
-    effect: RULE_EFFECTS.SUBTRACT_RESULT,
-    amount: 1,
-    tag: 'Penalty',
-    enabled: false,
-  },
-  {
-    id: 'ones-glitch',
-    name: 'Glitch / Botch on 1s',
-    description: 'Flags a Glitch when half or more initial dice show 1 (Critical Glitch on 0 successes or all 1s).',
-    triggerFaces: [1],
-    scope: 'initial',
-    effect: RULE_EFFECTS.FLAG_ALERT,
-    thresholdMode: 'half_pool',
-    minCount: 1,
-    tag: 'Glitch',
-    enabled: false,
-  },
-  {
-    id: 'ones-reroll',
-    name: 'Reroll 1s Once',
-    description: 'Automatically rerolls any initial 1 once, keeping the new result.',
-    triggerFaces: [1],
-    scope: 'initial',
-    effect: RULE_EFFECTS.REROLL_ONCE,
-    tag: 'Rerolled',
+    onlyEvalModes: [EVAL_MODES.SUM],
+    effect: RULE_EFFECTS.EXPLODE_ON_FACES,
+    configurableFace: true,
+    tag: 'Savant',
     enabled: false,
   },
   {
@@ -1637,7 +2212,35 @@ function getActiveRules(numberRules, evalMode) {
   });
 }
 
-function rollSingleDie({ dieIndex, explodeMode, explodeOn, maxExplosions, rerollRules, rng, isKiDie = false }) {
+function getExtraExplodeFaces(activeRules) {
+  const faces = new Set();
+  for (const rule of activeRules) {
+    if (rule.effect === RULE_EFFECTS.EXPLODE_ON_FACES && Array.isArray(rule.triggerFaces)) {
+      for (const f of rule.triggerFaces) {
+        if (Number.isInteger(f) && f >= 1 && f <= 6) {
+          faces.add(f);
+        }
+      }
+    }
+  }
+  return [...faces];
+}
+
+function shouldFaceExplode(face, explodeOn, extraExplodeFaces) {
+  if (face >= explodeOn) return true;
+  return Array.isArray(extraExplodeFaces) && extraExplodeFaces.includes(face);
+}
+
+function rollSingleDie({
+  dieIndex,
+  explodeMode,
+  explodeOn,
+  extraExplodeFaces = [],
+  maxExplosions,
+  rerollRules,
+  rng,
+  isKiDie = false,
+}) {
   let initialFace = rng();
   let rerolledFrom = null;
 
@@ -1665,7 +2268,7 @@ function rollSingleDie({ dieIndex, explodeMode, explodeOn, maxExplosions, reroll
   let lastFace = initialFace;
   let explosions = 0;
 
-  while (explodes && lastFace >= explodeOn && explosions < maxExplosions) {
+  while (explodes && shouldFaceExplode(lastFace, explodeOn, extraExplodeFaces) && explosions < maxExplosions) {
     explosions += 1;
     let nextFace = rng();
     let bonusRerolledFrom = null;
@@ -1699,6 +2302,7 @@ function rollSingleDie({ dieIndex, explodeMode, explodeOn, maxExplosions, reroll
     isKiDie,
     explodeMode,
     explodeOn,
+    extraExplodeFaces,
     rolls,
     initialFace,
     rerolledFrom,
@@ -1735,16 +2339,65 @@ function evaluateDicePool(dice, settings, activeRules, existingMeta = null) {
     baseValue = successCount;
   }
 
-  // Apply Post-Roll Special Number Rules (1s + Sustained X + any custom face triggers)
+  // Apply Post-Roll Special Number Rules
   let ruleDelta = 0;
   const triggeredRules = [];
   const totalBaseDice = dice.length;
 
   for (const rule of activeRules) {
-    const amountVal = Number(rule.amount) || 1;
+    const rawAmount = Number(rule.amount);
+    const amountVal = Number.isFinite(rawAmount) ? rawAmount : 1;
     const displayName = rule.configurableAmount
       ? rule.name.replace(/\bX\b/, String(amountVal))
       : rule.name;
+
+    if (rule.effect === RULE_EFFECTS.EXPLODE_ON_FACES) {
+      const savantExplosions = [];
+      for (const die of dice) {
+        for (let i = 0; i < die.rolls.length - 1; i++) {
+          const r = die.rolls[i];
+          const dieExplodeOn = die.explodeOn ?? settings.explodeOn;
+          if (rule.triggerFaces.includes(r.face) && r.face < dieExplodeOn) {
+            savantExplosions.push(r);
+          }
+        }
+      }
+      if (savantExplosions.length > 0) {
+        savantExplosions.forEach((m) => m.tags.push(rule.tag || 'Savant'));
+        triggeredRules.push({
+          ruleId: rule.id,
+          name: displayName,
+          tag: rule.tag || 'Savant',
+          effect: rule.effect,
+          matchCount: savantExplosions.length,
+          delta: 0,
+          severity: 'info',
+          message: `${displayName}: ${savantExplosions.length} exploded on ${rule.triggerFaces.join('/')}`,
+        });
+      }
+      continue;
+    }
+
+    if (rule.effect === RULE_EFFECTS.ADD_ON_EXACT_SUM) {
+      const targetSum = Number.parseInt(rule.targetSum, 10);
+      const diceSum = flatRolls.reduce((acc, r) => acc + r.face, 0);
+      if (Number.isInteger(targetSum) && diceSum === targetSum) {
+        const delta = amountVal;
+        ruleDelta += delta;
+        const formattedDelta = delta >= 0 ? `+${delta}` : `${delta}`;
+        triggeredRules.push({
+          ruleId: rule.id,
+          name: displayName,
+          tag: rule.tag || 'Precision',
+          effect: rule.effect,
+          matchCount: 1,
+          delta,
+          severity: delta < 0 ? 'danger' : 'success',
+          message: `${displayName}: hit vital number ${targetSum} (${formattedDelta})`,
+        });
+      }
+      continue;
+    }
 
     if (rule.effect === RULE_EFFECTS.REROLL_ONCE) {
       const rerolledMatches = flatRolls.filter((r) => r.rerolledFrom !== null && rule.triggerFaces.includes(r.rerolledFrom));
@@ -1791,6 +2444,7 @@ function evaluateDicePool(dice, settings, activeRules, existingMeta = null) {
       const delta = matches.length * amountVal;
       ruleDelta += delta;
       matches.forEach((m) => m.tags.push(rule.tag || 'Bonus'));
+      const formattedDelta = delta >= 0 ? `+${delta}` : `${delta}`;
       triggeredRules.push({
         ruleId: rule.id,
         name: displayName,
@@ -1798,8 +2452,8 @@ function evaluateDicePool(dice, settings, activeRules, existingMeta = null) {
         effect: rule.effect,
         matchCount: matches.length,
         delta,
-        severity: 'success',
-        message: `${displayName}: ${matches.length} triggered (+${delta})`,
+        severity: delta < 0 ? 'danger' : 'success',
+        message: `${displayName}: ${matches.length} triggered (${formattedDelta})`,
       });
     } else if (rule.effect === RULE_EFFECTS.FLAG_ALERT) {
       let shouldAlert = false;
@@ -1883,6 +2537,7 @@ function evaluateDicePool(dice, settings, activeRules, existingMeta = null) {
       evalMode: settings.evalMode,
       explodeMode: settings.explodeMode,
       explodeOn: settings.explodeOn,
+      extraExplodeFaces: settings.extraExplodeFaces || [],
       maxExplosionsPerDie: settings.maxExplosionsPerDie,
       successThreshold: settings.successThreshold,
       modifier: settings.modifier,
@@ -1910,12 +2565,24 @@ function evaluateDicePool(dice, settings, activeRules, existingMeta = null) {
  */
 function rollD6Pool(userSettings = {}, options = {}) {
   const rng = typeof options.rng === 'function' ? options.rng : rollD6;
-  const explodeMode = userSettings.explodeMode ?? DEFAULT_SETTINGS.explodeMode;
+  const evalMode = userSettings.evalMode ?? DEFAULT_SETTINGS.evalMode;
+  const requestedExplodeMode = userSettings.explodeMode ?? DEFAULT_SETTINGS.explodeMode;
+  // Success Pool dice never explode
+  const explodeMode =
+    evalMode === EVAL_MODES.POOL ? EXPLODE_MODES.OFF : requestedExplodeMode;
+
+  const numberRules = Array.isArray(userSettings.numberRules)
+    ? userSettings.numberRules
+    : BUILTIN_NUMBER_RULES;
+  const activeRules = getActiveRules(numberRules, evalMode);
+  const extraExplodeFaces = getExtraExplodeFaces(activeRules);
 
   const settings = {
     ...DEFAULT_SETTINGS,
     ...userSettings,
+    evalMode,
     explodeMode,
+    extraExplodeFaces,
     diceCount: clampInt(userSettings.diceCount ?? DEFAULT_SETTINGS.diceCount, 1, 100, DEFAULT_SETTINGS.diceCount),
     explodeOn: explodeThresholdForMode(explodeMode, userSettings.explodeOn),
     maxExplosionsPerDie: clampInt(
@@ -1931,12 +2598,9 @@ function rollD6Pool(userSettings = {}, options = {}) {
       5
     ),
     modifier: clampInt(userSettings.modifier ?? DEFAULT_SETTINGS.modifier, -999, 999, 0),
-    numberRules: Array.isArray(userSettings.numberRules)
-      ? userSettings.numberRules
-      : BUILTIN_NUMBER_RULES,
+    numberRules,
   };
 
-  const activeRules = getActiveRules(settings.numberRules, settings.evalMode);
   const rerollRules = activeRules.filter((r) => r.effect === RULE_EFFECTS.REROLL_ONCE);
   const maxExplosions = maxExplosionsForMode(settings.explodeMode, settings.maxExplosionsPerDie);
 
@@ -1947,6 +2611,7 @@ function rollD6Pool(userSettings = {}, options = {}) {
         dieIndex: i,
         explodeMode: settings.explodeMode,
         explodeOn: settings.explodeOn,
+        extraExplodeFaces,
         maxExplosions,
         rerollRules,
         rng,
@@ -1959,8 +2624,9 @@ function rollD6Pool(userSettings = {}, options = {}) {
 }
 
 /**
- * Adds a single Ki Die (d6) to an existing roll result on the tray.
+ * Adds a single Ki Die (d6) to an existing Sum Total roll result on the tray.
  * The Ki Die always has Expertise (unlimited chaining on 6), unless the base roll has Mastery (unlimited chaining on 5 and 6).
+ * Ki Dice are unavailable in Success Pool mode.
  *
  * @param {ReturnType<typeof rollD6Pool>} existingResult
  * @param {Array<object>} [userNumberRules]
@@ -1970,6 +2636,9 @@ function addKiDieToResult(existingResult, userNumberRules = BUILTIN_NUMBER_RULES
   if (!existingResult || !existingResult.settings || !Array.isArray(existingResult.dice)) {
     throw new Error('Cannot add a Ki Die without an existing roll result.');
   }
+  if (existingResult.settings.evalMode === EVAL_MODES.POOL) {
+    throw new Error('Ki Die is unavailable in Success Pool mode.');
+  }
 
   const rng = typeof options.rng === 'function' ? options.rng : rollD6;
   const baseSettings = {
@@ -1978,14 +2647,16 @@ function addKiDieToResult(existingResult, userNumberRules = BUILTIN_NUMBER_RULES
     numberRules: Array.isArray(userNumberRules) ? userNumberRules : BUILTIN_NUMBER_RULES,
   };
 
+  const activeRules = getActiveRules(baseSettings.numberRules, baseSettings.evalMode);
+  const extraExplodeFaces = getExtraExplodeFaces(activeRules);
+  baseSettings.extraExplodeFaces = extraExplodeFaces;
+
   const kiExplodeMode =
     baseSettings.explodeMode === EXPLODE_MODES.MASTERY
       ? EXPLODE_MODES.MASTERY
       : EXPLODE_MODES.EXPERTISE;
   const kiExplodeOn = explodeThresholdForMode(kiExplodeMode);
   const kiMaxExplosions = maxExplosionsForMode(kiExplodeMode, baseSettings.maxExplosionsPerDie);
-
-  const activeRules = getActiveRules(baseSettings.numberRules, baseSettings.evalMode);
   const rerollRules = activeRules.filter((r) => r.effect === RULE_EFFECTS.REROLL_ONCE);
 
   // Clone existing dice so the original result object remains immutable
@@ -1999,6 +2670,7 @@ function addKiDieToResult(existingResult, userNumberRules = BUILTIN_NUMBER_RULES
     dieIndex: clonedDice.length,
     explodeMode: kiExplodeMode,
     explodeOn: kiExplodeOn,
+    extraExplodeFaces,
     maxExplosions: kiMaxExplosions,
     rerollRules,
     rng,
@@ -2015,8 +2687,6 @@ function addKiDieToResult(existingResult, userNumberRules = BUILTIN_NUMBER_RULES
   return { result, addedDie };
 }
 
-
-/* === storage.js === */
 
 /**
  * Resilient Per-User Browser Storage Layer
@@ -2187,7 +2857,425 @@ function createBrowserStorage(backend = null) {
 }
 
 
-/* === app.js === */
+/**
+ * User-Customizable Theme & Dice Color Engine
+ * -------------------------------------------
+ * Pure, zero-dependency color helpers that turn a compact user `appearance`
+ * object (persisted per-user in browser localStorage via storage.js) into
+ * balanced CSS custom properties for light or dark themes, 3D dice shading,
+ * and special explosion / success / Ki Die overrides.
+ */
+
+const DEFAULT_APPEARANCE = Object.freeze({
+  presetId: 'parchment',
+  bg: '#f4efe6',
+  surface: '#fcfaf5',
+  ink: '#1e1b17',
+  accent: '#b53827',
+  dieBody: '#fffdf9',
+  diePip: '#1e1b17',
+  explosionColor: '#b53827',
+  successColor: '#2b6a4e',
+  tintSpecialFaces: false,
+  kiCustomEnabled: true,
+  kiBody: '#fff6e0',
+  kiPip: '#7c4f0d',
+  kiAccent: '#b07318',
+});
+
+const THEME_PRESETS = Object.freeze([
+  {
+    id: 'parchment',
+    name: 'Parchment',
+    colors: {
+      bg: '#f4efe6',
+      surface: '#fcfaf5',
+      ink: '#1e1b17',
+      accent: '#b53827',
+      dieBody: '#fffdf9',
+      diePip: '#1e1b17',
+      explosionColor: '#b53827',
+      successColor: '#2b6a4e',
+      kiBody: '#fff6e0',
+      kiPip: '#7c4f0d',
+      kiAccent: '#b07318',
+    },
+  },
+  {
+    id: 'obsidian',
+    name: 'Obsidian',
+    colors: {
+      bg: '#141316',
+      surface: '#1f1d23',
+      ink: '#f1ede6',
+      accent: '#e05a47',
+      dieBody: '#2b2832',
+      diePip: '#f5efe2',
+      explosionColor: '#ff6b57',
+      successColor: '#4cc38a',
+      kiBody: '#382c16',
+      kiPip: '#f8d06b',
+      kiAccent: '#e5a93b',
+    },
+  },
+  {
+    id: 'emerald',
+    name: 'Felt Table',
+    colors: {
+      bg: '#10261e',
+      surface: '#173329',
+      ink: '#ecf5f0',
+      accent: '#d99a2b',
+      dieBody: '#f8f4e8',
+      diePip: '#162820',
+      explosionColor: '#f06449',
+      successColor: '#52d191',
+      kiBody: '#fff2cc',
+      kiPip: '#7a4b00',
+      kiAccent: '#e0a42b',
+    },
+  },
+  {
+    id: 'arcane',
+    name: 'Arcane',
+    colors: {
+      bg: '#171426',
+      surface: '#221d38',
+      ink: '#f0ecff',
+      accent: '#9b72ff',
+      dieBody: '#2e274d',
+      diePip: '#f5d782',
+      explosionColor: '#ff5e8a',
+      successColor: '#4cd6b5',
+      kiBody: '#3e2d5c',
+      kiPip: '#ffd466',
+      kiAccent: '#f0b429',
+    },
+  },
+  {
+    id: 'forge',
+    name: 'Crimson',
+    colors: {
+      bg: '#1c1211',
+      surface: '#2a1a18',
+      ink: '#f7ece8',
+      accent: '#df4a36',
+      dieBody: '#3a2220',
+      diePip: '#ffd9b3',
+      explosionColor: '#ff7043',
+      successColor: '#5ec98c',
+      kiBody: '#4a3114',
+      kiPip: '#ffe082',
+      kiAccent: '#f2a93b',
+    },
+  },
+  {
+    id: 'frost',
+    name: 'Frost',
+    colors: {
+      bg: '#ebf1f7',
+      surface: '#f8fbff',
+      ink: '#172330',
+      accent: '#2563eb',
+      dieBody: '#ffffff',
+      diePip: '#1e3a5f',
+      explosionColor: '#dc2626',
+      successColor: '#0f766e',
+      kiBody: '#e8f4ff',
+      kiPip: '#1d4ed8',
+      kiAccent: '#2563eb',
+    },
+  },
+]);
+
+function normalizeHex(value, fallback = '#000000') {
+  if (typeof value !== 'string') return fallback;
+  let cleaned = value.trim();
+  if (!cleaned.startsWith('#')) cleaned = `#${cleaned}`;
+  if (/^#[0-9a-fA-F]{3}$/.test(cleaned)) {
+    const [, r, g, b] = cleaned;
+    return `#${r}${r}${g}${g}${b}${b}`.toLowerCase();
+  }
+  if (/^#[0-9a-fA-F]{6}$/.test(cleaned)) {
+    return cleaned.toLowerCase();
+  }
+  return fallback;
+}
+
+function hexToRgb(hex) {
+  const safe = normalizeHex(hex, '#000000');
+  return [
+    Number.parseInt(safe.slice(1, 3), 16),
+    Number.parseInt(safe.slice(3, 5), 16),
+    Number.parseInt(safe.slice(5, 7), 16),
+  ];
+}
+
+function rgbToHex(r, g, b) {
+  const clamp = (n) => Math.max(0, Math.min(255, Math.round(n)));
+  return `#${[clamp(r), clamp(g), clamp(b)].map((c) => c.toString(16).padStart(2, '0')).join('')}`;
+}
+
+function mixHex(hexA, hexB, weightB = 0.5) {
+  const [r1, g1, b1] = hexToRgb(hexA);
+  const [r2, g2, b2] = hexToRgb(hexB);
+  const w = Math.max(0, Math.min(1, weightB));
+  return rgbToHex(
+    r1 + (r2 - r1) * w,
+    g1 + (g2 - g1) * w,
+    b1 + (b2 - b1) * w
+  );
+}
+
+function rgbaFromHex(hex, alpha = 1) {
+  const [r, g, b] = hexToRgb(hex);
+  return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+}
+
+function relativeLuminance(hex) {
+  const [r, g, b] = hexToRgb(hex).map((v) => {
+    const s = v / 255;
+    return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+function contrastingText(bgHex) {
+  return relativeLuminance(bgHex) > 0.42 ? '#141210' : '#ffffff';
+}
+
+const MAX_SAVED_PRESETS = 24;
+
+function normalizeSavedPreset(raw, fallbackIndex = 0) {
+  if (!raw || typeof raw !== 'object') return null;
+  const name = typeof raw.name === 'string' ? raw.name.trim().slice(0, 28) : '';
+  if (!name) return null;
+
+  const colorsSrc = raw.colors && typeof raw.colors === 'object' ? raw.colors : raw;
+  const id =
+    typeof raw.id === 'string' && raw.id.trim()
+      ? raw.id.trim()
+      : `user-${fallbackIndex + 1}`;
+
+  return {
+    id,
+    name,
+    colors: {
+      bg: normalizeHex(colorsSrc.bg, DEFAULT_APPEARANCE.bg),
+      surface: normalizeHex(colorsSrc.surface, DEFAULT_APPEARANCE.surface),
+      ink: normalizeHex(colorsSrc.ink, DEFAULT_APPEARANCE.ink),
+      accent: normalizeHex(colorsSrc.accent, DEFAULT_APPEARANCE.accent),
+      dieBody: normalizeHex(colorsSrc.dieBody, DEFAULT_APPEARANCE.dieBody),
+      diePip: normalizeHex(colorsSrc.diePip, DEFAULT_APPEARANCE.diePip),
+      explosionColor: normalizeHex(colorsSrc.explosionColor, DEFAULT_APPEARANCE.explosionColor),
+      successColor: normalizeHex(colorsSrc.successColor, DEFAULT_APPEARANCE.successColor),
+      kiBody: normalizeHex(colorsSrc.kiBody, DEFAULT_APPEARANCE.kiBody),
+      kiPip: normalizeHex(colorsSrc.kiPip, DEFAULT_APPEARANCE.kiPip),
+      kiAccent: normalizeHex(colorsSrc.kiAccent, DEFAULT_APPEARANCE.kiAccent),
+    },
+    tintSpecialFaces:
+      typeof raw.tintSpecialFaces === 'boolean'
+        ? raw.tintSpecialFaces
+        : DEFAULT_APPEARANCE.tintSpecialFaces,
+    kiCustomEnabled:
+      typeof raw.kiCustomEnabled === 'boolean'
+        ? raw.kiCustomEnabled
+        : DEFAULT_APPEARANCE.kiCustomEnabled,
+  };
+}
+
+function normalizeSavedPresets(rawList) {
+  if (!Array.isArray(rawList)) return [];
+  const seenIds = new Set();
+  const result = [];
+  for (let i = 0; i < rawList.length && result.length < MAX_SAVED_PRESETS; i++) {
+    const clean = normalizeSavedPreset(rawList[i], i);
+    if (!clean || seenIds.has(clean.id)) continue;
+    seenIds.add(clean.id);
+    result.push(clean);
+  }
+  return result;
+}
+
+function upsertSavedPreset(existingPresets, rawName, currentAppearance) {
+  const name = typeof rawName === 'string' ? rawName.trim().slice(0, 28) : '';
+  if (!name) return null;
+
+  const list = normalizeSavedPresets(existingPresets);
+  const a = normalizeAppearance(currentAppearance);
+  const existingIdx = list.findIndex((p) => p.name.toLowerCase() === name.toLowerCase());
+
+  let id;
+  if (existingIdx !== -1) {
+    id = list[existingIdx].id;
+  } else {
+    const slug = name
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-|-$/g, '') || 'custom';
+    id = `user-${slug}-${Date.now().toString(36)}`;
+  }
+
+  const preset = {
+    id,
+    name,
+    colors: {
+      bg: a.bg,
+      surface: a.surface,
+      ink: a.ink,
+      accent: a.accent,
+      dieBody: a.dieBody,
+      diePip: a.diePip,
+      explosionColor: a.explosionColor,
+      successColor: a.successColor,
+      kiBody: a.kiBody,
+      kiPip: a.kiPip,
+      kiAccent: a.kiAccent,
+    },
+    tintSpecialFaces: a.tintSpecialFaces,
+    kiCustomEnabled: a.kiCustomEnabled,
+  };
+
+  let nextList;
+  if (existingIdx !== -1) {
+    nextList = list.map((item, idx) => (idx === existingIdx ? preset : item));
+  } else {
+    nextList = [...list, preset].slice(-MAX_SAVED_PRESETS);
+  }
+
+  return { preset, savedPresets: nextList };
+}
+
+function normalizeAppearance(raw) {
+  const src = raw && typeof raw === 'object' ? raw : {};
+  return {
+    presetId: typeof src.presetId === 'string' ? src.presetId : DEFAULT_APPEARANCE.presetId,
+    bg: normalizeHex(src.bg, DEFAULT_APPEARANCE.bg),
+    surface: normalizeHex(src.surface, DEFAULT_APPEARANCE.surface),
+    ink: normalizeHex(src.ink, DEFAULT_APPEARANCE.ink),
+    accent: normalizeHex(src.accent, DEFAULT_APPEARANCE.accent),
+    dieBody: normalizeHex(src.dieBody, DEFAULT_APPEARANCE.dieBody),
+    diePip: normalizeHex(src.diePip, DEFAULT_APPEARANCE.diePip),
+    explosionColor: normalizeHex(src.explosionColor, DEFAULT_APPEARANCE.explosionColor),
+    successColor: normalizeHex(src.successColor, DEFAULT_APPEARANCE.successColor),
+    tintSpecialFaces: typeof src.tintSpecialFaces === 'boolean'
+      ? src.tintSpecialFaces
+      : DEFAULT_APPEARANCE.tintSpecialFaces,
+    kiCustomEnabled: typeof src.kiCustomEnabled === 'boolean'
+      ? src.kiCustomEnabled
+      : DEFAULT_APPEARANCE.kiCustomEnabled,
+    kiBody: normalizeHex(src.kiBody, DEFAULT_APPEARANCE.kiBody),
+    kiPip: normalizeHex(src.kiPip, DEFAULT_APPEARANCE.kiPip),
+    kiAccent: normalizeHex(src.kiAccent, DEFAULT_APPEARANCE.kiAccent),
+    savedPresets: normalizeSavedPresets(src.savedPresets),
+  };
+}
+
+/**
+ * Derives the full set of CSS custom properties from a normalized appearance object.
+ */
+function computeThemeCssVars(rawAppearance) {
+  const a = normalizeAppearance(rawAppearance);
+  const darkSite = relativeLuminance(a.bg) < 0.35;
+  const darkDie = relativeLuminance(a.dieBody) < 0.35;
+  const darkKiDie = relativeLuminance(a.kiBody) < 0.35;
+
+  const tray = darkSite ? mixHex(a.bg, '#000000', 0.28) : mixHex(a.bg, a.ink, 0.06);
+  const border = mixHex(a.surface, a.ink, darkSite ? 0.16 : 0.14);
+  const borderStrong = mixHex(a.surface, a.ink, darkSite ? 0.28 : 0.26);
+  const controlBg = darkSite ? mixHex(a.surface, '#ffffff', 0.06) : mixHex(a.surface, '#ffffff', 0.72);
+  const controlFocusBg = darkSite ? mixHex(a.surface, '#ffffff', 0.1) : '#fffdf7';
+
+  const inkMuted = mixHex(a.ink, a.bg, 0.28);
+  const inkSubtle = mixHex(a.ink, a.bg, 0.44);
+
+  const accentHover = darkSite ? mixHex(a.accent, '#ffffff', 0.12) : mixHex(a.accent, '#000000', 0.16);
+  const accentShadow = mixHex(a.accent, '#000000', 0.35);
+  const accentSoft = mixHex(a.surface, a.accent, darkSite ? 0.22 : 0.14);
+
+  const explosionSoft = mixHex(a.surface, a.explosionColor, darkSite ? 0.24 : 0.14);
+  const successSoft = mixHex(a.surface, a.successColor, darkSite ? 0.24 : 0.14);
+
+  const kiSoft = mixHex(a.surface, a.kiAccent, darkSite ? 0.24 : 0.15);
+  const kiHover = mixHex(a.surface, a.kiAccent, darkSite ? 0.34 : 0.24);
+  const kiText = darkSite ? mixHex(a.kiAccent, '#ffffff', 0.35) : mixHex(a.kiAccent, '#000000', 0.32);
+  const kiShadow = mixHex(a.kiAccent, '#000000', 0.25);
+
+  const buildCubeShades = (baseHex, isDarkCube) => ({
+    f1: baseHex,
+    f2: isDarkCube ? mixHex(baseHex, '#000000', 0.14) : mixHex(baseHex, '#000000', 0.06),
+    f3: isDarkCube ? mixHex(baseHex, '#ffffff', 0.11) : mixHex(baseHex, '#ffffff', 0.4),
+    f4: isDarkCube ? mixHex(baseHex, '#000000', 0.24) : mixHex(baseHex, '#000000', 0.1),
+    f5: isDarkCube ? mixHex(baseHex, '#000000', 0.09) : mixHex(baseHex, '#000000', 0.04),
+    f6: isDarkCube ? mixHex(baseHex, '#ffffff', 0.05) : mixHex(baseHex, '#000000', 0.02),
+    border: isDarkCube ? mixHex(baseHex, '#ffffff', 0.24) : mixHex(baseHex, '#000000', 0.22),
+  });
+
+  const dieShades = buildCubeShades(a.dieBody, darkDie);
+  const kiShades = buildCubeShades(a.kiBody, darkKiDie);
+
+  return {
+    '--bg': a.bg,
+    '--bg-dot': rgbaFromHex(a.ink, darkSite ? 0.08 : 0.045),
+    '--surface': a.surface,
+    '--control-bg': controlBg,
+    '--control-focus-bg': controlFocusBg,
+    '--tray': tray,
+    '--tray-inset': darkSite ? 'rgba(0, 0, 0, 0.36)' : 'rgba(45, 36, 24, 0.08)',
+    '--border': border,
+    '--border-strong': borderStrong,
+
+    '--ink': a.ink,
+    '--ink-on-ink': contrastingText(a.ink),
+    '--ink-muted': inkMuted,
+    '--ink-subtle': inkSubtle,
+
+    '--crimson': a.accent,
+    '--crimson-hover': accentHover,
+    '--crimson-shadow': accentShadow,
+    '--crimson-glow': rgbaFromHex(a.accent, 0.26),
+    '--crimson-on': contrastingText(a.accent),
+    '--crimson-soft': accentSoft,
+
+    '--explosion': a.explosionColor,
+    '--explosion-soft': explosionSoft,
+    '--explosion-border': rgbaFromHex(a.explosionColor, 0.42),
+
+    '--sage': a.successColor,
+    '--sage-soft': successSoft,
+    '--sage-border': rgbaFromHex(a.successColor, 0.38),
+
+    '--ochre': a.kiAccent,
+    '--ochre-soft': kiSoft,
+    '--ochre-hover': kiHover,
+    '--ochre-text': kiText,
+    '--ochre-shadow': kiShadow,
+    '--ochre-border': rgbaFromHex(a.kiAccent, 0.48),
+
+    '--die-bg': a.dieBody,
+    '--die-face-1': dieShades.f1,
+    '--die-face-2': dieShades.f2,
+    '--die-face-3': dieShades.f3,
+    '--die-face-4': dieShades.f4,
+    '--die-face-5': dieShades.f5,
+    '--die-face-6': dieShades.f6,
+    '--die-border': dieShades.border,
+    '--die-pip': a.diePip,
+    '--die-group-bg': rgbaFromHex(a.surface, darkSite ? 0.52 : 0.5),
+    '--die-group-border': rgbaFromHex(a.ink, darkSite ? 0.16 : 0.18),
+
+    '--ki-die-bg': a.kiBody,
+    '--ki-die-face-1': kiShades.f1,
+    '--ki-die-face-2': kiShades.f2,
+    '--ki-die-face-3': kiShades.f3,
+    '--ki-die-face-4': kiShades.f4,
+    '--ki-die-face-5': kiShades.f5,
+    '--ki-die-face-6': kiShades.f6,
+    '--ki-die-border': mixHex(a.kiAccent, kiShades.border, 0.4),
+    '--ki-die-pip': a.kiPip,
+  };
+}
+
 
 const MAX_HISTORY = 50;
 
@@ -2202,7 +3290,7 @@ const PIP_LAYOUTS = {
 
 const EVAL_CAPTIONS = {
   [EVAL_MODES.SUM]: 'Adds all rolled dice together plus your flat modifier.',
-  [EVAL_MODES.POOL]: 'Counts how many dice meet or beat the success threshold.',
+  [EVAL_MODES.POOL]: 'Counts how many dice meet or beat the success threshold (dice never explode).',
 };
 
 const EXPLODE_CAPTIONS = {
@@ -2242,27 +3330,56 @@ function migrateEvalMode(mode) {
 }
 
 function cloneBuiltinRules() {
-  return BUILTIN_NUMBER_RULES.map((r) => ({ ...r, triggerFaces: [...r.triggerFaces], builtin: true }));
+  return BUILTIN_NUMBER_RULES.map((r) => ({
+    ...r,
+    ...(Array.isArray(r.triggerFaces) ? { triggerFaces: [...r.triggerFaces] } : {}),
+    builtin: true,
+  }));
 }
 
 function mergeBuiltinRules(savedRules) {
   const builtins = cloneBuiltinRules();
   if (!Array.isArray(savedRules) || !savedRules.length) return builtins;
 
-  const savedById = new Map(savedRules.map((r) => [r.id, r]));
-  const merged = builtins.map((b) => {
+  const savedById = new Map(savedRules.filter(Boolean).map((r) => [r.id, r]));
+  return builtins.map((b) => {
     const existing = savedById.get(b.id);
     if (!existing) return b;
+
+    let amount = b.amount;
+    if (b.configurableAmount && existing.amount !== undefined && existing.amount !== null) {
+      const parsedAmt = Number.parseInt(existing.amount, 10);
+      if (!Number.isNaN(parsedAmt)) {
+        amount = b.allowSignedAmount
+          ? Math.min(999, Math.max(-999, parsedAmt))
+          : Math.min(20, Math.max(1, parsedAmt));
+      }
+    }
+
+    let triggerFaces = b.triggerFaces;
+    if (b.configurableFace && Array.isArray(existing.triggerFaces) && existing.triggerFaces.length > 0) {
+      const parsedFace = Number.parseInt(existing.triggerFaces[0], 10);
+      if (!Number.isNaN(parsedFace) && parsedFace >= 1 && parsedFace <= 6) {
+        triggerFaces = [parsedFace];
+      }
+    }
+
+    let targetSum = b.targetSum;
+    if (b.configurableTargetSum && existing.targetSum !== undefined && existing.targetSum !== null) {
+      const parsedSum = Number.parseInt(existing.targetSum, 10);
+      if (!Number.isNaN(parsedSum) && parsedSum >= 1) {
+        targetSum = Math.min(9999, parsedSum);
+      }
+    }
+
     return {
       ...b,
       enabled: Boolean(existing.enabled),
-      ...(b.configurableAmount && existing.amount ? { amount: Math.max(1, Number(existing.amount) || 1) } : {}),
+      ...(amount !== undefined ? { amount } : {}),
+      ...(triggerFaces !== undefined ? { triggerFaces } : {}),
+      ...(targetSum !== undefined ? { targetSum } : {}),
     };
   });
-
-  const builtinIds = new Set(builtins.map((b) => b.id));
-  const customRules = savedRules.filter((r) => r && !builtinIds.has(r.id));
-  return [...merged, ...customRules];
 }
 
 const FACE_ROTATIONS = {
@@ -2442,15 +3559,27 @@ function loadHistory() {
 }
 
 const state = loadState();
+let appearance = normalizeAppearance(userProfile?.appearance);
 let lastExplodingMode =
   state.explodeMode !== EXPLODE_MODES.OFF ? state.explodeMode : EXPLODE_MODES.EXPERTISE;
 let history = loadHistory();
 let lastResult = null;
-let selectedBuilderFaces = new Set([1]);
 let activeRoll = null;
 
 // DOM elements
 const els = {
+  customDropdown: document.getElementById('custom-dropdown'),
+  customToggleBtn: document.getElementById('custom-toggle-btn'),
+  customMenu: document.getElementById('custom-menu'),
+  customResetBtn: document.getElementById('custom-reset-btn'),
+  themePresetsGrid: document.getElementById('theme-presets-grid'),
+  presetNameInput: document.getElementById('preset-name-input'),
+  savePresetBtn: document.getElementById('save-preset-btn'),
+  savedPresetsList: document.getElementById('saved-presets-list'),
+  overrideFaceTint: document.getElementById('override-face-tint'),
+  overrideKiCustom: document.getElementById('override-ki-custom'),
+  kiColorsGrid: document.getElementById('ki-colors-grid'),
+
   speedGroup: document.getElementById('speed-group'),
   soundToggleBtn: document.getElementById('sound-toggle-btn'),
   popoutLink: document.getElementById('popout-link'),
@@ -2460,12 +3589,10 @@ const els = {
   diceCountInput: document.getElementById('dice-count-input'),
   diceDec: document.getElementById('dice-dec'),
   diceInc: document.getElementById('dice-inc'),
-  dicePresets: document.getElementById('dice-presets'),
 
   modInput: document.getElementById('modifier-input'),
   modDec: document.getElementById('mod-dec'),
   modInc: document.getElementById('mod-inc'),
-  modPresets: document.getElementById('mod-presets'),
 
   rollButton: document.getElementById('roll-button'),
   addKiButton: document.getElementById('add-ki-button'),
@@ -2484,28 +3611,179 @@ const els = {
   thresholdPicks: document.getElementById('threshold-picks'),
   evalCaption: document.getElementById('eval-caption'),
 
+  explodeSettingsGroup: document.getElementById('explode-settings-group'),
   explodeMasterToggle: document.getElementById('explode-master-toggle'),
   explodeModeGroup: document.getElementById('explode-mode-group'),
   explodeCaption: document.getElementById('explode-caption'),
 
   rulesList: document.getElementById('rules-list'),
-  toggleRuleBuilderBtn: document.getElementById('toggle-rule-builder-btn'),
-  customRuleForm: document.getElementById('custom-rule-form'),
-  ruleNameInput: document.getElementById('rule-name-input'),
-  ruleFacePicker: document.getElementById('rule-face-picker'),
-  ruleEffectSelect: document.getElementById('rule-effect-select'),
-  ruleAmountInput: document.getElementById('rule-amount-input'),
-  ruleScopeSelect: document.getElementById('rule-scope-select'),
-  ruleTagInput: document.getElementById('rule-tag-input'),
-  cancelRuleBtn: document.getElementById('cancel-rule-btn'),
 };
+
+const COLOR_FIELD_BINDINGS = [
+  { key: 'bg', colorId: 'color-bg', hexId: 'hex-bg' },
+  { key: 'surface', colorId: 'color-surface', hexId: 'hex-surface' },
+  { key: 'ink', colorId: 'color-ink', hexId: 'hex-ink' },
+  { key: 'accent', colorId: 'color-accent', hexId: 'hex-accent' },
+  { key: 'dieBody', colorId: 'color-die-body', hexId: 'hex-die-body' },
+  { key: 'diePip', colorId: 'color-die-pip', hexId: 'hex-die-pip' },
+  { key: 'explosionColor', colorId: 'color-explosion', hexId: 'hex-explosion' },
+  { key: 'successColor', colorId: 'color-success', hexId: 'hex-success' },
+  { key: 'kiBody', colorId: 'color-ki-body', hexId: 'hex-ki-body' },
+  { key: 'kiPip', colorId: 'color-ki-pip', hexId: 'hex-ki-pip' },
+  { key: 'kiAccent', colorId: 'color-ki-accent', hexId: 'hex-ki-accent' },
+].map((b) => ({
+  ...b,
+  colorEl: document.getElementById(b.colorId),
+  hexEl: document.getElementById(b.hexId),
+}));
 
 function saveState() {
   userProfile = {
-    ...(userProfile || { appearance: null }),
+    ...(userProfile || {}),
     settings: state,
+    appearance,
   };
   storage.saveProfile(userProfile);
+}
+
+function saveAppearance() {
+  userProfile = {
+    ...(userProfile || {}),
+    settings: state,
+    appearance,
+  };
+  storage.saveProfile(userProfile);
+}
+
+function applyAppearance() {
+  const vars = computeThemeCssVars(appearance);
+  const root = document.documentElement;
+  for (const [prop, val] of Object.entries(vars)) {
+    root.style.setProperty(prop, val);
+  }
+  document.body.classList.toggle('ki-custom-colors', Boolean(appearance.kiCustomEnabled));
+  document.body.classList.toggle('tint-special-faces', Boolean(appearance.tintSpecialFaces));
+  if (els.kiColorsGrid) {
+    els.kiColorsGrid.classList.toggle('is-sub-disabled', !appearance.kiCustomEnabled);
+  }
+}
+
+function renderThemePresets() {
+  if (!els.themePresetsGrid) return;
+  els.themePresetsGrid.innerHTML = '';
+
+  THEME_PRESETS.forEach((preset) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'preset-chip';
+    btn.dataset.preset = preset.id;
+
+    const dots = document.createElement('span');
+    dots.className = 'preset-dots';
+    dots.setAttribute('aria-hidden', 'true');
+    [preset.colors.bg, preset.colors.accent, preset.colors.dieBody, preset.colors.diePip].forEach((hex) => {
+      const dot = document.createElement('span');
+      dot.style.background = hex;
+      dots.appendChild(dot);
+    });
+
+    const label = document.createElement('span');
+    label.textContent = preset.name;
+
+    btn.appendChild(dots);
+    btn.appendChild(label);
+    els.themePresetsGrid.appendChild(btn);
+  });
+}
+
+function renderSavedPresets() {
+  if (!els.savedPresetsList) return;
+  const list = Array.isArray(appearance.savedPresets) ? appearance.savedPresets : [];
+  els.savedPresetsList.innerHTML = '';
+  els.savedPresetsList.hidden = list.length === 0;
+
+  list.forEach((preset) => {
+    const item = document.createElement('div');
+    item.className = 'saved-preset-item';
+    item.dataset.savedPresetItem = preset.id;
+
+    const applyBtn = document.createElement('button');
+    applyBtn.type = 'button';
+    applyBtn.className = 'saved-preset-apply';
+    applyBtn.dataset.savedPreset = preset.id;
+    applyBtn.title = `Apply saved preset "${preset.name}"`;
+
+    const dots = document.createElement('span');
+    dots.className = 'preset-dots';
+    dots.setAttribute('aria-hidden', 'true');
+    [preset.colors.bg, preset.colors.accent, preset.colors.dieBody, preset.colors.diePip].forEach((hex) => {
+      const dot = document.createElement('span');
+      dot.style.background = hex;
+      dots.appendChild(dot);
+    });
+
+    const label = document.createElement('span');
+    label.className = 'saved-preset-name';
+    label.textContent = preset.name;
+
+    applyBtn.appendChild(dots);
+    applyBtn.appendChild(label);
+
+    const delBtn = document.createElement('button');
+    delBtn.type = 'button';
+    delBtn.className = 'saved-preset-delete';
+    delBtn.dataset.deletePreset = preset.id;
+    delBtn.textContent = '×';
+    delBtn.title = `Delete "${preset.name}"`;
+    delBtn.setAttribute('aria-label', `Delete preset ${preset.name}`);
+
+    item.appendChild(applyBtn);
+    item.appendChild(delBtn);
+    els.savedPresetsList.appendChild(item);
+  });
+}
+
+function syncCustomizationUI() {
+  COLOR_FIELD_BINDINGS.forEach(({ key, colorEl, hexEl }) => {
+    const val = appearance[key];
+    if (colorEl && colorEl.value.toLowerCase() !== val.toLowerCase()) {
+      colorEl.value = val;
+    }
+    if (hexEl && document.activeElement !== hexEl) {
+      hexEl.value = val;
+    }
+  });
+
+  if (els.overrideFaceTint) {
+    els.overrideFaceTint.checked = Boolean(appearance.tintSpecialFaces);
+  }
+  if (els.overrideKiCustom) {
+    els.overrideKiCustom.checked = Boolean(appearance.kiCustomEnabled);
+  }
+  if (els.kiColorsGrid) {
+    els.kiColorsGrid.classList.toggle('is-sub-disabled', !appearance.kiCustomEnabled);
+  }
+  if (els.themePresetsGrid) {
+    els.themePresetsGrid.querySelectorAll('[data-preset]').forEach((btn) => {
+      const active = btn.dataset.preset === appearance.presetId;
+      btn.classList.toggle('is-active', active);
+      btn.setAttribute('aria-pressed', String(active));
+    });
+  }
+  if (els.savedPresetsList) {
+    els.savedPresetsList.querySelectorAll('[data-saved-preset-item]').forEach((item) => {
+      const active = item.dataset.savedPresetItem === appearance.presetId;
+      item.classList.toggle('is-active', active);
+      const btn = item.querySelector('[data-saved-preset]');
+      if (btn) btn.setAttribute('aria-pressed', String(active));
+    });
+  }
+}
+
+function setCustomMenuOpen(open) {
+  if (!els.customMenu || !els.customToggleBtn) return;
+  els.customMenu.hidden = !open;
+  els.customToggleBtn.setAttribute('aria-expanded', String(open));
 }
 
 function saveHistory() {
@@ -2555,6 +3833,7 @@ function initEmbedMode() {
 }
 
 function activeExplodeMode() {
+  if (state.evalMode === EVAL_MODES.POOL) return EXPLODE_MODES.OFF;
   return state.explodeEnabled ? state.explodeMode : EXPLODE_MODES.OFF;
 }
 
@@ -2653,10 +3932,16 @@ function syncRollButton() {
   }
 
   if (els.addKiButton) {
-    const canAddKi = Boolean(lastResult) && !activeRoll;
+    const isPoolMode =
+      state.evalMode === EVAL_MODES.POOL ||
+      (lastResult && lastResult.settings.evalMode === EVAL_MODES.POOL);
+    const canAddKi = Boolean(lastResult) && !activeRoll && !isPoolMode;
     els.addKiButton.disabled = !canAddKi;
-    if (!lastResult) {
-      els.addKiButton.title = 'Roll first to add a Ki Die';
+
+    if (state.evalMode === EVAL_MODES.POOL) {
+      els.addKiButton.title = 'Add Ki Die is unavailable in Success Pool mode';
+    } else if (!lastResult || lastResult.settings.evalMode === EVAL_MODES.POOL) {
+      els.addKiButton.title = 'Roll in Sum Total mode first to add a Ki Die';
     } else if (lastResult.settings.explodeMode === EXPLODE_MODES.MASTERY) {
       els.addKiButton.title = 'Add 1d6m Ki Die (Mastery: explodes on 5–6)';
     } else {
@@ -2680,16 +3965,6 @@ function syncControlsUI() {
   els.soundToggleBtn.textContent = state.soundEnabled ? 'Sound: On' : 'Sound: Off';
   els.soundToggleBtn.setAttribute('aria-pressed', String(state.soundEnabled));
 
-  // Dice quick presets
-  els.dicePresets.querySelectorAll('[data-count]').forEach((btn) => {
-    btn.classList.toggle('is-active', Number(btn.dataset.count) === state.diceCount);
-  });
-
-  // Modifier presets
-  els.modPresets.querySelectorAll('[data-mod]').forEach((btn) => {
-    btn.classList.toggle('is-active', Number(btn.dataset.mod) === state.modifier);
-  });
-
   // Eval mode buttons
   els.evalModeGroup.querySelectorAll('[data-eval]').forEach((btn) => {
     const active = btn.dataset.eval === state.evalMode;
@@ -2697,28 +3972,36 @@ function syncControlsUI() {
     btn.setAttribute('aria-checked', String(active));
   });
 
-  els.poolThresholdRow.hidden = state.evalMode !== EVAL_MODES.POOL;
+  const isPoolMode = state.evalMode === EVAL_MODES.POOL;
+  els.poolThresholdRow.hidden = !isPoolMode;
   els.evalCaption.textContent = EVAL_CAPTIONS[state.evalMode];
 
   els.thresholdPicks.querySelectorAll('[data-threshold]').forEach((btn) => {
     btn.classList.toggle('is-active', Number(btn.dataset.threshold) === state.successThreshold);
   });
 
-  // Explode mode controls
+  // Explode mode controls (locked off while in Success Pool mode)
   const effectiveExplode = activeExplodeMode();
   els.explodeMasterToggle.checked = effectiveExplode !== EXPLODE_MODES.OFF;
+  els.explodeMasterToggle.disabled = isPoolMode;
+  if (els.explodeSettingsGroup) {
+    els.explodeSettingsGroup.classList.toggle('is-disabled-section', isPoolMode);
+  }
 
   els.explodeModeGroup.querySelectorAll('[data-explode]').forEach((btn) => {
     const active = btn.dataset.explode === effectiveExplode;
     btn.classList.toggle('is-active', active);
     btn.setAttribute('aria-checked', String(active));
+    btn.disabled = isPoolMode;
   });
 
-  els.explodeCaption.textContent = EXPLODE_CAPTIONS[effectiveExplode];
+  els.explodeCaption.textContent = isPoolMode
+    ? 'Disabled in Success Pool mode — dice never explode.'
+    : EXPLODE_CAPTIONS[effectiveExplode];
 
   if (!lastResult) {
     const notation = formatRollNotation(state.diceCount, effectiveExplode, state.modifier);
-    els.resultBreakdown.textContent = `${notation} · ${EVAL_LABELS[state.evalMode]} · ${EXPLODE_LABELS[effectiveExplode]}`;
+    els.resultBreakdown.textContent = `${EVAL_LABELS[state.evalMode]} · ${notation}`;
   }
 }
 
@@ -2740,31 +4023,164 @@ function renderRulesList() {
     title.className = 'toggle-title';
 
     const titleText = document.createElement('span');
-    const currentAmount = Math.max(1, Number(rule.amount) || 1);
-    titleText.textContent = rule.configurableAmount
-      ? rule.name.replace(/\bX\b/, String(currentAmount))
-      : rule.name;
+    const rawAmt = Number(rule.amount);
+    const currentAmount = rule.allowSignedAmount
+      ? (Number.isFinite(rawAmt) ? rawAmt : 1)
+      : Math.max(1, Number.isFinite(rawAmt) ? rawAmt : 1);
+    const currentFace = Array.isArray(rule.triggerFaces) && rule.triggerFaces.length
+      ? rule.triggerFaces[0]
+      : 6;
+
+    const rawTargetSum = Number.parseInt(rule.targetSum, 10);
+    const currentTargetSum = !Number.isNaN(rawTargetSum) && rawTargetSum >= 1 ? rawTargetSum : 10;
+
+    const updateTitleAndDesc = (targetVal, amtVal) => {
+      titleText.textContent = rule.id === 'sustained-x'
+        ? rule.name.replace(/\bX\b/, String(amtVal))
+        : rule.name;
+
+      if (rule.id === 'sustained-x') {
+        desc.textContent = `While in Success Pool mode, adds +${amtVal} ${amtVal === 1 ? 'success' : 'successes'} for each 6 rolled.`;
+      } else if (rule.id === 'precision') {
+        const modStr = amtVal >= 0 ? `+${amtVal}` : `${amtVal}`;
+        desc.textContent = `While in Sum Total mode, if all rolled dice total exactly ${targetVal} (excluding modifiers, including explosions), adds ${modStr} to the roll.`;
+      } else if (rule.id === 'savant') {
+        desc.textContent = `While in Sum Total mode, dice also explode when rolling ${targetVal} (follows your Exploding Dice tier).`;
+      } else {
+        desc.textContent = rule.description || '';
+      }
+    };
+
     title.appendChild(titleText);
 
     if (modeScoped) {
       const modePill = document.createElement('span');
       modePill.className = `rule-mode-pill${modeMatches ? ' is-active' : ''}`;
-      modePill.textContent = 'Success Pool only';
+      modePill.textContent = rule.onlyEvalModes.includes(EVAL_MODES.SUM)
+        ? 'Sum Total only'
+        : 'Success Pool only';
       title.appendChild(modePill);
     }
 
     const desc = document.createElement('div');
     desc.className = 'toggle-desc';
-    if (rule.id === 'sustained-x') {
-      desc.textContent = `While in Success Pool mode, adds +${currentAmount} ${currentAmount === 1 ? 'success' : 'successes'} for each 6 rolled.`;
-    } else {
-      desc.textContent = rule.description || describeRule(rule);
-    }
+    updateTitleAndDesc(
+      rule.id === 'precision' ? currentTargetSum : currentFace,
+      currentAmount
+    );
 
     info.appendChild(title);
     info.appendChild(desc);
 
-    if (rule.configurableAmount) {
+    if (rule.id === 'precision') {
+      const inputsRow = document.createElement('div');
+      inputsRow.className = 'precision-inputs-row';
+
+      const vitalField = document.createElement('label');
+      vitalField.className = 'precision-field';
+      const vitalLabel = document.createElement('span');
+      vitalLabel.textContent = 'Vital number';
+      const vitalInput = document.createElement('input');
+      vitalInput.type = 'text';
+      vitalInput.inputMode = 'numeric';
+      vitalInput.className = 'precision-text-input';
+      vitalInput.value = String(currentTargetSum);
+      vitalInput.setAttribute('aria-label', 'Precision vital number (exact sum of all rolled dice)');
+
+      const modField = document.createElement('label');
+      modField.className = 'precision-field';
+      const modLabel = document.createElement('span');
+      modLabel.textContent = 'Extra modifier';
+      const modInputEl = document.createElement('input');
+      modInputEl.type = 'text';
+      modInputEl.inputMode = 'text';
+      modInputEl.className = 'precision-text-input';
+      modInputEl.value = String(currentAmount);
+      modInputEl.setAttribute('aria-label', 'Precision extra flat modifier');
+
+      const syncPrecisionPreview = () => {
+        const vitalParsed = Number.parseInt(vitalInput.value.trim(), 10);
+        const modParsed = Number.parseInt(modInputEl.value.trim(), 10);
+        if (!Number.isNaN(vitalParsed) && vitalParsed >= 1) {
+          rule.targetSum = Math.min(9999, vitalParsed);
+        }
+        if (!Number.isNaN(modParsed)) {
+          rule.amount = Math.min(999, Math.max(-999, modParsed));
+        }
+        saveState();
+        updateTitleAndDesc(rule.targetSum, rule.amount);
+      };
+
+      const normalizePrecisionFields = () => {
+        const vitalParsed = Number.parseInt(vitalInput.value.trim(), 10);
+        const clampedVital = Number.isNaN(vitalParsed)
+          ? (rule.targetSum || 10)
+          : Math.min(9999, Math.max(1, vitalParsed));
+        rule.targetSum = clampedVital;
+        vitalInput.value = String(clampedVital);
+
+        const modParsed = Number.parseInt(modInputEl.value.trim(), 10);
+        const clampedMod = Number.isNaN(modParsed) ? 0 : Math.min(999, Math.max(-999, modParsed));
+        rule.amount = clampedMod;
+        modInputEl.value = String(clampedMod);
+
+        saveState();
+        updateTitleAndDesc(clampedVital, clampedMod);
+      };
+
+      vitalInput.addEventListener('input', syncPrecisionPreview);
+      vitalInput.addEventListener('change', normalizePrecisionFields);
+      modInputEl.addEventListener('input', syncPrecisionPreview);
+      modInputEl.addEventListener('change', normalizePrecisionFields);
+
+      vitalField.appendChild(vitalLabel);
+      vitalField.appendChild(vitalInput);
+      modField.appendChild(modLabel);
+      modField.appendChild(modInputEl);
+      inputsRow.appendChild(vitalField);
+      inputsRow.appendChild(modField);
+      info.appendChild(inputsRow);
+    } else if (rule.id === 'savant') {
+      const inputsRow = document.createElement('div');
+      inputsRow.className = 'precision-inputs-row';
+
+      const faceField = document.createElement('label');
+      faceField.className = 'precision-field';
+      const faceLabel = document.createElement('span');
+      faceLabel.textContent = 'Explode on die (1–6)';
+      const faceInput = document.createElement('input');
+      faceInput.type = 'text';
+      faceInput.inputMode = 'numeric';
+      faceInput.className = 'precision-text-input';
+      faceInput.value = String(currentFace);
+      faceInput.setAttribute('aria-label', 'Savant die face to explode on (1 to 6)');
+
+      const syncSavantPreview = () => {
+        const faceParsed = Number.parseInt(faceInput.value.trim(), 10);
+        if (!Number.isNaN(faceParsed) && faceParsed >= 1 && faceParsed <= 6) {
+          rule.triggerFaces = [faceParsed];
+          saveState();
+          updateTitleAndDesc(faceParsed, currentAmount);
+        }
+      };
+
+      const normalizeSavantField = () => {
+        const faceParsed = Number.parseInt(faceInput.value.trim(), 10);
+        const clampedFace = Number.isNaN(faceParsed) ? rule.triggerFaces[0] : Math.min(6, Math.max(1, faceParsed));
+        rule.triggerFaces = [clampedFace];
+        faceInput.value = String(clampedFace);
+        saveState();
+        updateTitleAndDesc(clampedFace, currentAmount);
+      };
+
+      faceInput.addEventListener('input', syncSavantPreview);
+      faceInput.addEventListener('change', normalizeSavantField);
+
+      faceField.appendChild(faceLabel);
+      faceField.appendChild(faceInput);
+      inputsRow.appendChild(faceField);
+      info.appendChild(inputsRow);
+    } else if (rule.configurableAmount) {
       const stepperWrap = document.createElement('div');
       stepperWrap.className = 'rule-x-stepper';
 
@@ -2810,19 +4226,6 @@ function renderRulesList() {
       info.appendChild(stepperWrap);
     }
 
-    if (!rule.builtin) {
-      const delBtn = document.createElement('button');
-      delBtn.type = 'button';
-      delBtn.className = 'btn-danger-link';
-      delBtn.textContent = 'Remove';
-      delBtn.addEventListener('click', () => {
-        state.numberRules = state.numberRules.filter((r) => r.id !== rule.id);
-        saveState();
-        renderRulesList();
-      });
-      info.appendChild(delBtn);
-    }
-
     const label = document.createElement('label');
     label.className = 'switch';
     label.title = `Toggle ${rule.name}`;
@@ -2847,25 +4250,12 @@ function renderRulesList() {
   });
 }
 
-function describeRule(rule) {
-  const faces = rule.triggerFaces.join(', ');
-  const scopeText = rule.scope === 'initial' ? 'initial dice' : 'all dice';
-  switch (rule.effect) {
-    case RULE_EFFECTS.ADD_RESULT:
-      return `On ${faces} (${scopeText}): +${rule.amount} per die.`;
-    case RULE_EFFECTS.SUBTRACT_RESULT:
-      return `On ${faces} (${scopeText}): -${rule.amount} per die.`;
-    case RULE_EFFECTS.REROLL_ONCE:
-      return `On ${faces} (${scopeText}): reroll once.`;
-    default:
-      return `On ${faces} (${scopeText}): flags "${rule.tag || 'Trigger'}" at ${rule.minCount || 1}+ hits.`;
-  }
-}
-
 function applyDieLandedBadges(scene, meta, roll, idx, die, settings) {
   const dieExplodeOn = die.explodeOn ?? settings.explodeOn;
+  const extraFaces = die.extraExplodeFaces ?? settings.extraExplodeFaces ?? [];
   const triggeredExplosion =
-    idx < die.rolls.length - 1 && roll.face >= dieExplodeOn;
+    idx < die.rolls.length - 1 &&
+    (roll.face >= dieExplodeOn || extraFaces.includes(roll.face));
 
   if (triggeredExplosion) scene.classList.add('is-exploded-trigger');
   if (roll.isExploded) scene.classList.add('is-bonus');
@@ -2912,7 +4302,13 @@ function renderResultHeaderFinal(result, animatePop = true) {
     els.resultUnit.textContent = 'Total';
   }
 
-  const parts = [`${result.baseValue} base`];
+  const modeLabel = EVAL_LABELS[settings.evalMode] || settings.evalMode;
+  const rollNotation = formatRollNotation(
+    settings.diceCount,
+    settings.explodeMode,
+    settings.modifier
+  );
+  const parts = [`${modeLabel} · ${rollNotation}`, `${result.baseValue} base`];
   if (result.kiDiceCount > 0) {
     parts.push(`+${result.kiDiceCount} Ki`);
   }
@@ -3060,8 +4456,7 @@ function renderHistory() {
     const expLabel = EXPLODE_LABELS[entry.explodeMode] || entry.explodeMode;
 
     meta.innerHTML = `
-      <span class="history-badge">${baseNotation}${kiSuffix}</span>
-      <span>${modeLabel} · ${expLabel}</span>
+      <span class="history-badge">${modeLabel} · ${baseNotation}${kiSuffix}</span>
       <span>${time}</span>
     `;
 
@@ -3380,7 +4775,14 @@ async function performRoll() {
 }
 
 async function performAddKiDie() {
-  if (!lastResult || activeRoll) return;
+  if (
+    !lastResult ||
+    activeRoll ||
+    state.evalMode === EVAL_MODES.POOL ||
+    lastResult.settings.evalMode === EVAL_MODES.POOL
+  ) {
+    return;
+  }
 
   const prevResult = lastResult;
   const { result: updatedResult, addedDie } = addKiDieToResult(prevResult, state.numberRules);
@@ -3439,21 +4841,9 @@ els.diceDec.addEventListener('click', () => updateDiceCount(state.diceCount - 1)
 els.diceInc.addEventListener('click', () => updateDiceCount(state.diceCount + 1));
 els.diceCountInput.addEventListener('change', (e) => updateDiceCount(e.target.value));
 
-els.dicePresets.addEventListener('click', (e) => {
-  const btn = e.target.closest('[data-count]');
-  if (!btn) return;
-  updateDiceCount(btn.dataset.count);
-});
-
 els.modDec.addEventListener('click', () => updateModifier(state.modifier - 1));
 els.modInc.addEventListener('click', () => updateModifier(state.modifier + 1));
 els.modInput.addEventListener('change', (e) => updateModifier(e.target.value));
-
-els.modPresets.addEventListener('click', (e) => {
-  const btn = e.target.closest('[data-mod]');
-  if (!btn) return;
-  updateModifier(btn.dataset.mod);
-});
 
 els.rollButton.addEventListener('click', performRoll);
 els.addKiButton.addEventListener('click', performAddKiDie);
@@ -3476,6 +4866,10 @@ els.thresholdPicks.addEventListener('click', (e) => {
 });
 
 els.explodeMasterToggle.addEventListener('change', () => {
+  if (state.evalMode === EVAL_MODES.POOL) {
+    syncControlsUI();
+    return;
+  }
   if (els.explodeMasterToggle.checked) {
     state.explodeEnabled = true;
     if (state.explodeMode === EXPLODE_MODES.OFF) {
@@ -3493,6 +4887,7 @@ els.explodeMasterToggle.addEventListener('change', () => {
 });
 
 els.explodeModeGroup.addEventListener('click', (e) => {
+  if (state.evalMode === EVAL_MODES.POOL) return;
   const btn = e.target.closest('[data-explode]');
   if (!btn) return;
   const nextMode = btn.dataset.explode;
@@ -3517,65 +4912,209 @@ els.clearHistoryBtn.addEventListener('click', () => {
   renderHistory();
 });
 
-// Custom Number Rule Builder
-els.toggleRuleBuilderBtn.addEventListener('click', () => {
-  els.customRuleForm.hidden = !els.customRuleForm.hidden;
-  if (!els.customRuleForm.hidden) {
-    els.ruleNameInput.focus();
-  }
-});
-
-els.cancelRuleBtn.addEventListener('click', () => {
-  els.customRuleForm.hidden = true;
-  els.customRuleForm.reset();
-});
-
-els.ruleFacePicker.addEventListener('click', (e) => {
-  const btn = e.target.closest('[data-face]');
-  if (!btn) return;
-  const face = Number(btn.dataset.face);
-  if (selectedBuilderFaces.has(face)) {
-    if (selectedBuilderFaces.size > 1) {
-      selectedBuilderFaces.delete(face);
-      btn.classList.remove('is-selected');
-    }
-  } else {
-    selectedBuilderFaces.add(face);
-    btn.classList.add('is-selected');
-  }
-});
-
-els.customRuleForm.addEventListener('submit', (e) => {
-  e.preventDefault();
-  const faces = [...selectedBuilderFaces].sort((a, b) => a - b);
-  const effect = els.ruleEffectSelect.value;
-  const amount = Math.max(1, Number.parseInt(els.ruleAmountInput.value, 10) || 1);
-  const scope = els.ruleScopeSelect.value;
-  const name = els.ruleNameInput.value.trim() || `Rule on ${faces.join('/')}`;
-  const tag = els.ruleTagInput.value.trim() || name;
-
-  const newRule = createNumberRule({
-    name,
-    triggerFaces: faces,
-    scope,
-    effect,
-    amount,
-    minCount: effect === RULE_EFFECTS.FLAG_ALERT ? amount : 1,
-    tag,
-    enabled: true,
+// Customization dropdown & color controls
+if (els.customToggleBtn && els.customMenu) {
+  els.customToggleBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    setCustomMenuOpen(els.customMenu.hidden);
   });
 
-  state.numberRules.push(newRule);
-  saveState();
-  renderRulesList();
+  document.addEventListener('click', (e) => {
+    if (!els.customMenu.hidden && els.customDropdown && !els.customDropdown.contains(e.target)) {
+      setCustomMenuOpen(false);
+    }
+  });
+}
 
-  els.customRuleForm.reset();
-  els.customRuleForm.hidden = true;
+if (els.themePresetsGrid) {
+  els.themePresetsGrid.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-preset]');
+    if (!btn) return;
+    const preset = THEME_PRESETS.find((p) => p.id === btn.dataset.preset);
+    if (!preset) return;
+    appearance = normalizeAppearance({
+      ...appearance,
+      ...preset.colors,
+      presetId: preset.id,
+    });
+    applyAppearance();
+    syncCustomizationUI();
+    saveAppearance();
+  });
+}
+
+if (els.customResetBtn) {
+  els.customResetBtn.addEventListener('click', () => {
+    appearance = normalizeAppearance({
+      ...DEFAULT_APPEARANCE,
+      savedPresets: appearance.savedPresets,
+    });
+    applyAppearance();
+    syncCustomizationUI();
+    saveAppearance();
+  });
+}
+
+let savePresetFlashTimer = null;
+function handleSaveCustomPreset() {
+  if (!els.presetNameInput) return;
+  const res = upsertSavedPreset(appearance.savedPresets, els.presetNameInput.value, appearance);
+  if (!res) {
+    els.presetNameInput.focus();
+    return;
+  }
+
+  appearance = {
+    ...appearance,
+    presetId: res.preset.id,
+    savedPresets: res.savedPresets,
+  };
+  els.presetNameInput.value = '';
+  renderSavedPresets();
+  syncCustomizationUI();
+  saveAppearance();
+
+  if (els.savePresetBtn) {
+    els.savePresetBtn.textContent = 'Saved!';
+    if (savePresetFlashTimer) clearTimeout(savePresetFlashTimer);
+    savePresetFlashTimer = setTimeout(() => {
+      if (els.savePresetBtn) els.savePresetBtn.textContent = 'Save Preset';
+      savePresetFlashTimer = null;
+    }, 1100);
+  }
+}
+
+if (els.savePresetBtn) {
+  els.savePresetBtn.addEventListener('click', handleSaveCustomPreset);
+}
+
+if (els.presetNameInput) {
+  els.presetNameInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      handleSaveCustomPreset();
+    }
+  });
+}
+
+if (els.savedPresetsList) {
+  els.savedPresetsList.addEventListener('click', (e) => {
+    const delBtn = e.target.closest('[data-delete-preset]');
+    if (delBtn) {
+      e.stopPropagation();
+      const deleteId = delBtn.dataset.deletePreset;
+      const nextList = (appearance.savedPresets || []).filter((p) => p.id !== deleteId);
+      appearance = {
+        ...appearance,
+        presetId: appearance.presetId === deleteId ? 'custom' : appearance.presetId,
+        savedPresets: nextList,
+      };
+      renderSavedPresets();
+      syncCustomizationUI();
+      saveAppearance();
+      return;
+    }
+
+    const applyBtn = e.target.closest('[data-saved-preset]');
+    if (!applyBtn) return;
+    const preset = (appearance.savedPresets || []).find((p) => p.id === applyBtn.dataset.savedPreset);
+    if (!preset) return;
+    appearance = normalizeAppearance({
+      ...appearance,
+      ...preset.colors,
+      tintSpecialFaces: preset.tintSpecialFaces,
+      kiCustomEnabled: preset.kiCustomEnabled,
+      presetId: preset.id,
+      savedPresets: appearance.savedPresets,
+    });
+    applyAppearance();
+    syncCustomizationUI();
+    saveAppearance();
+  });
+}
+
+COLOR_FIELD_BINDINGS.forEach(({ key, colorEl, hexEl }) => {
+  if (colorEl) {
+    colorEl.addEventListener('input', (e) => {
+      const nextHex = normalizeHex(e.target.value, appearance[key]);
+      appearance = {
+        ...appearance,
+        presetId: 'custom',
+        [key]: nextHex,
+      };
+      if (hexEl) hexEl.value = nextHex;
+      applyAppearance();
+      syncCustomizationUI();
+      saveAppearance();
+    });
+  }
+
+  if (hexEl) {
+    hexEl.addEventListener('input', (e) => {
+      const raw = e.target.value.trim();
+      const withHash = raw.startsWith('#') ? raw : `#${raw}`;
+      if (/^#[0-9a-fA-F]{6}$/.test(withHash)) {
+        const nextHex = withHash.toLowerCase();
+        appearance = {
+          ...appearance,
+          presetId: 'custom',
+          [key]: nextHex,
+        };
+        if (colorEl) colorEl.value = nextHex;
+        applyAppearance();
+        syncCustomizationUI();
+        saveAppearance();
+      }
+    });
+
+    hexEl.addEventListener('change', (e) => {
+      const nextHex = normalizeHex(e.target.value, appearance[key]);
+      appearance = {
+        ...appearance,
+        presetId: nextHex !== appearance[key] ? 'custom' : appearance.presetId,
+        [key]: nextHex,
+      };
+      hexEl.value = nextHex;
+      if (colorEl) colorEl.value = nextHex;
+      applyAppearance();
+      syncCustomizationUI();
+      saveAppearance();
+    });
+  }
 });
 
-// Keyboard shortcut: Space rolls when not typing in an input
+if (els.overrideFaceTint) {
+  els.overrideFaceTint.addEventListener('change', () => {
+    appearance = {
+      ...appearance,
+      tintSpecialFaces: els.overrideFaceTint.checked,
+    };
+    applyAppearance();
+    saveAppearance();
+  });
+}
+
+if (els.overrideKiCustom) {
+  els.overrideKiCustom.addEventListener('change', () => {
+    appearance = {
+      ...appearance,
+      kiCustomEnabled: els.overrideKiCustom.checked,
+    };
+    applyAppearance();
+    syncCustomizationUI();
+    saveAppearance();
+  });
+}
+
+// Keyboard shortcuts: Escape closes Customization menu; Space rolls when not typing in an input
 document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && els.customMenu && !els.customMenu.hidden) {
+    setCustomMenuOpen(false);
+    els.customToggleBtn?.focus();
+    return;
+  }
   if (e.code !== 'Space') return;
+  if (els.customMenu && !els.customMenu.hidden) return;
   const tag = document.activeElement?.tagName;
   if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || tag === 'BUTTON') {
     return;
@@ -3585,6 +5124,10 @@ document.addEventListener('keydown', (e) => {
 });
 
 // Initial render
+applyAppearance();
+renderThemePresets();
+renderSavedPresets();
+syncCustomizationUI();
 initEmbedMode();
 syncControlsUI();
 renderRulesList();
