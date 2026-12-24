@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>RexxesRoller — d6 TTRPG Dice Roller</title>
+  <title>RexxesRoller — d6 TTRPG Dice Roller & Character Sheet</title>
   <meta
     name="description"
     content="Modular d6 tabletop RPG dice roller with multi-mode evaluation, exploding dice variants, flat modifiers, roll history, and pluggable special number rules."
@@ -103,9 +103,9 @@ body {
 }
 
 .app-shell {
-  max-width: 1120px;
+  max-width: 1360px;
   margin: 0 auto;
-  padding: 28px 20px 56px;
+  padding: 24px 18px 56px;
 }
 
 body.is-embedded .app-shell {
@@ -1692,6 +1692,624 @@ body.tint-special-faces .die-scene.is-exploded-trigger .die-face.is-landed .die-
   font-variant-numeric: tabular-nums;
 }
 
+/* ==========================================================================
+   Board Toolbar, Rolodex & 12-Column Snap-to-Grid Tile Framework
+   ========================================================================== */
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.board-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  margin-bottom: 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+
+.toolbar-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.sheet-select {
+  height: 28px;
+  max-width: 210px;
+  padding: 0 8px;
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
+  background: var(--control-bg);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.btn-publish.is-public {
+  background: var(--sage-soft);
+  border-color: var(--sage-border);
+  color: var(--sage);
+}
+
+#sheet-visibility-btn.is-public {
+  background: var(--sage-soft);
+  border-color: var(--sage-border);
+  color: var(--sage);
+}
+
+#layout-lock-btn[aria-pressed='true'] {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--ink-on-ink);
+}
+
+.tiles-menu-wrap {
+  position: relative;
+}
+
+.tiles-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 55;
+  min-width: 196px;
+  padding: 8px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.22);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.tiles-menu[hidden] {
+  display: none;
+}
+
+.tiles-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 6px;
+  border-radius: 6px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.tiles-menu-item:hover {
+  background: var(--bg);
+}
+
+.rolodex-panel {
+  margin-bottom: 14px;
+}
+
+.rolodex-panel[hidden] {
+  display: none;
+}
+
+.rolodex-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.rolodex-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 8px;
+}
+
+.rolodex-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+}
+
+.rolodex-card-title {
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.rolodex-card-meta {
+  font-size: 0.73rem;
+  color: var(--ink-muted);
+}
+
+.rolodex-empty {
+  font-size: 0.8rem;
+  color: var(--ink-subtle);
+  padding: 6px 0;
+}
+
+/* 12-Column Snap-to-Grid Board */
+.tile-board {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  grid-auto-rows: 56px;
+  grid-auto-flow: dense;
+  gap: 14px;
+  align-items: stretch;
+}
+
+.board-tile {
+  position: relative;
+  grid-column: span var(--tile-col-span, 6);
+  grid-row: span var(--tile-row-span, 4);
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+  overflow: hidden;
+  transition: border-color 0.14s ease, box-shadow 0.14s ease, opacity 0.14s ease;
+}
+
+.board-tile[hidden] {
+  display: none;
+}
+
+.board-tile.is-dragging {
+  opacity: 0.48;
+  border-style: dashed;
+}
+
+.board-tile.is-drop-target {
+  border-color: var(--crimson);
+  box-shadow: 0 0 0 2px var(--crimson-glow);
+}
+
+.board-tile.is-resizing {
+  border-color: var(--crimson);
+  box-shadow: 0 0 0 2px var(--crimson-glow);
+  z-index: 20;
+}
+
+.board-tile.is-collapsed .tile-body,
+.board-tile.is-collapsed .tile-resize-handle {
+  display: none;
+}
+
+.tile-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 12px;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg);
+  cursor: grab;
+  user-select: none;
+  flex-shrink: 0;
+}
+
+.tile-header:active {
+  cursor: grabbing;
+}
+
+.tile-board.is-layout-locked .tile-header {
+  cursor: default;
+}
+
+.tile-board.is-layout-locked .tile-drag-grip,
+.tile-board.is-layout-locked .tile-resize-handle {
+  opacity: 0.22;
+  pointer-events: none;
+}
+
+.tile-header-left {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+
+.tile-drag-grip {
+  font-size: 0.86rem;
+  letter-spacing: -2px;
+  color: var(--ink-subtle);
+  line-height: 1;
+}
+
+.tile-title {
+  margin: 0;
+  font-family: 'Fraunces', Georgia, serif;
+  font-size: 0.96rem;
+  font-weight: 700;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tile-pill {
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--crimson-soft);
+  color: var(--crimson);
+  font-size: 0.69rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.tile-pill[hidden] {
+  display: none;
+}
+
+.tile-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.tile-icon-btn {
+  width: 24px;
+  height: 24px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--ink-muted);
+  font-size: 0.86rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.tile-icon-btn:hover {
+  color: var(--ink);
+  border-color: var(--ink);
+}
+
+.tile-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 12px 14px 16px;
+}
+
+.tile-resize-handle {
+  position: absolute;
+  right: 2px;
+  bottom: 2px;
+  width: 18px;
+  height: 18px;
+  cursor: nwse-resize;
+  touch-action: none;
+  opacity: 0.65;
+}
+
+.tile-resize-handle::after {
+  content: '';
+  position: absolute;
+  right: 4px;
+  bottom: 4px;
+  width: 8px;
+  height: 8px;
+  border-right: 2px solid var(--ink-subtle);
+  border-bottom: 2px solid var(--ink-subtle);
+  border-radius: 1px;
+}
+
+.tile-resize-handle:hover {
+  opacity: 1;
+}
+
+.tile-resize-badge {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  z-index: 30;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: var(--ink);
+  color: var(--ink-on-ink);
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 0.72rem;
+  font-weight: 700;
+  pointer-events: none;
+}
+
+.stack-md {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.roller-subblock {
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+}
+
+.roller-subblock:last-child {
+  padding-bottom: 0;
+  border-bottom: none;
+}
+
+/* Shared Sheet Form Controls */
+.sheet-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.sheet-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.sheet-field {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.sheet-field-label {
+  font-size: 0.69rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--ink-muted);
+}
+
+.sheet-input,
+.sheet-select-sm,
+.sheet-textarea {
+  width: 100%;
+  min-width: 0;
+  padding: 5px 8px;
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
+  background: var(--control-bg);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 0.8rem;
+}
+
+.sheet-input:focus,
+.sheet-select-sm:focus,
+.sheet-textarea:focus {
+  outline: none;
+  border-color: var(--crimson);
+  background: var(--control-focus-bg);
+}
+
+.sheet-textarea {
+  resize: vertical;
+  min-height: 58px;
+  line-height: 1.4;
+}
+
+.sheet-pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 4px;
+}
+
+.sheet-pair-sep {
+  font-size: 0.78rem;
+  color: var(--ink-subtle);
+  font-weight: 700;
+}
+
+/* Tile 2: Skills */
+.superskills-bar {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border);
+}
+
+.superskill-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+}
+
+.superskill-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--ink-muted);
+}
+
+.superskill-input {
+  width: 100%;
+  padding: 4px 6px;
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
+  background: var(--control-bg);
+  color: var(--ink);
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 0.92rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+.subskills-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.subskill-row {
+  display: grid;
+  grid-template-columns: minmax(110px, 1.4fr) minmax(84px, 0.85fr) 58px minmax(92px, 0.95fr) auto auto;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+}
+
+.subskill-mod-input {
+  text-align: center;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-weight: 700;
+  padding: 5px 4px;
+}
+
+.btn-skill-roll {
+  padding: 5px 9px;
+  border: none;
+  border-radius: 6px;
+  background: var(--crimson);
+  color: var(--crimson-on);
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 0.74rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.btn-skill-roll:hover {
+  background: var(--crimson-hover);
+}
+
+.btn-row-del {
+  width: 24px;
+  height: 24px;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--ink-subtle);
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.btn-row-del:hover {
+  background: var(--crimson-soft);
+  color: var(--crimson);
+}
+
+/* Tile 3: Powers & Tile 5: Background */
+.sheet-card-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.sheet-item-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+}
+
+.sheet-item-top {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.power-meta-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 0.8fr) minmax(0, 0.7fr) auto;
+  gap: 6px;
+  align-items: center;
+}
+
+/* Tile 6: Reminders */
+.action-tracker-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+}
+
+.action-tracker-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.action-count-pill {
+  min-width: 44px;
+  text-align: center;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+@media (max-width: 960px) {
+  .tile-board {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .board-tile {
+    grid-column: span min(var(--tile-col-span, 6), 6);
+  }
+}
+
+@media (max-width: 680px) {
+  .tile-board {
+    grid-template-columns: 1fr;
+    grid-auto-rows: auto;
+  }
+  .board-tile {
+    grid-column: span 1 !important;
+    grid-row: auto !important;
+  }
+  .tile-resize-handle {
+    display: none;
+  }
+  .subskill-row {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .power-meta-grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+}
+
   </style>
 </head>
 <body>
@@ -1887,139 +2505,292 @@ body.tint-special-faces .die-scene.is-exploded-trigger .die-face.is-landed .die-
       <a id="storage-notice-popout" target="_blank" rel="noopener">Open in new tab to save ↗</a>
     </div>
 
-    <div class="stack-lg">
-      <!-- Top: Dice Visualizer + Roll Button right beneath -->
-      <section class="panel" aria-label="Roll result and dice tray" aria-live="polite">
-        <div class="result-header">
-          <div class="result-readout">
-            <span id="result-number" class="result-number">—</span>
-            <span id="result-unit" class="result-unit">Ready to roll</span>
-          </div>
-          <div id="result-breakdown" class="result-breakdown">Sum · 3d6e</div>
-        </div>
-
-        <div id="alerts-list" class="alerts-list"></div>
-
-        <div id="dice-tray" class="dice-tray">
-          <div class="tray-empty">Click Roll or press Space to toss your d6 pool.</div>
-        </div>
-
-        <div class="visualizer-roll-bar">
-          <button type="button" id="roll-button" class="btn-roll">Roll 3d6e</button>
-          <button type="button" id="add-ki-button" class="btn-ki" disabled title="Roll first to add a Ki Die">
-            Add Ki Die
-          </button>
-        </div>
-      </section>
-
-      <!-- Middle: Two-column Settings & Rules -->
-      <div class="settings-columns">
-        <!-- Left: Evaluation Mode, Dice Count & Flat Modifier, Exploding Dice -->
-        <section class="panel" aria-label="Dice pool and roll modes">
-          <!-- Evaluation Mode (Top) -->
-          <div class="settings-group">
-            <h2 class="section-heading">1. Evaluation Mode</h2>
-            <div class="segmented cols-2" id="eval-mode-group" role="radiogroup" aria-label="Evaluation Mode">
-              <button type="button" data-eval="sum" class="is-active" aria-checked="true">Sum Total</button>
-              <button type="button" data-eval="pool" aria-checked="false">Success Pool</button>
-            </div>
-
-            <div id="pool-threshold-row" class="sub-control" hidden>
-              <span>Success on</span>
-              <div class="quick-picks" style="margin-top: 0;" id="threshold-picks">
-                <button type="button" class="chip-btn" data-threshold="1">1+</button>
-                <button type="button" class="chip-btn" data-threshold="2">2+</button>
-                <button type="button" class="chip-btn" data-threshold="3">3+</button>
-                <button type="button" class="chip-btn" data-threshold="4">4+</button>
-                <button type="button" class="chip-btn is-active" data-threshold="5">5+</button>
-                <button type="button" class="chip-btn" data-threshold="6">6</button>
-              </div>
-            </div>
-
-            <p id="eval-caption" class="mode-caption">Adds all rolled dice together plus your flat modifier.</p>
-          </div>
-
-          <!-- Number of d6 & Flat Modifier -->
-          <div class="settings-group">
-            <div class="roll-controls-grid">
-              <div>
-                <label class="field-label" for="dice-count-input">Number of d6</label>
-                <div class="stepper">
-                  <button type="button" id="dice-dec" aria-label="Decrease dice count">−</button>
-                  <input
-                    id="dice-count-input"
-                    type="number"
-                    min="1"
-                    max="100"
-                    value="3"
-                    inputmode="numeric"
-                  />
-                  <button type="button" id="dice-inc" aria-label="Increase dice count">+</button>
-                </div>
-              </div>
-
-              <div>
-                <label class="field-label" for="modifier-input">Flat Modifier</label>
-                <div class="stepper">
-                  <button type="button" id="mod-dec" aria-label="Decrease modifier">−</button>
-                  <input
-                    id="modifier-input"
-                    type="number"
-                    min="-999"
-                    max="999"
-                    value="0"
-                    inputmode="numeric"
-                  />
-                  <button type="button" id="mod-inc" aria-label="Increase modifier">+</button>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Exploding Dice Mode -->
-          <div class="settings-group" id="explode-settings-group">
-            <div class="section-heading">
-              <span>2. Exploding Dice</span>
-              <label class="switch" title="Toggle exploding dice on or off">
-                <input type="checkbox" id="explode-master-toggle" checked />
-                <span class="switch-slider"></span>
-              </label>
-            </div>
-
-            <div class="segmented cols-4" id="explode-mode-group" role="radiogroup" aria-label="Exploding dice mode">
-              <button type="button" data-explode="off" aria-checked="false">Unmodified</button>
-              <button type="button" data-explode="proficiency" aria-checked="false">Proficiency</button>
-              <button type="button" data-explode="expertise" class="is-active" aria-checked="true">Expertise</button>
-              <button type="button" data-explode="mastery" aria-checked="false">Mastery</button>
-            </div>
-
-            <p id="explode-caption" class="mode-caption">
-              Expertise: every 6 spawns another d6 and keeps chaining on further 6s.
-            </p>
-          </div>
-        </section>
-
-        <!-- Right: Special Number Rules -->
-        <aside class="panel" aria-label="Special number rules">
-          <div class="settings-group">
-            <div class="section-heading">
-              <span>3. Special Number Rules</span>
-            </div>
-
-            <div id="rules-list"></div>
-          </div>
-        </aside>
+    <!-- Board & Character Sheet Toolbar -->
+    <div id="board-toolbar" class="board-toolbar" aria-label="Character sheet and tile layout controls">
+      <div class="toolbar-group">
+        <label class="sr-only" for="sheet-select">Active Character Sheet</label>
+        <select id="sheet-select" class="sheet-select" title="Switch character sheet"></select>
+        <button type="button" id="sheet-new-btn" class="btn-subtle btn-xs" title="Create a new character sheet">+ New</button>
+        <button type="button" id="sheet-visibility-btn" class="btn-subtle btn-xs" title="Toggle Private or Public visibility">
+          Private
+        </button>
+        <button type="button" id="sheet-publish-btn" class="btn-subtle btn-xs btn-publish" title="Publish or update this sheet in the shared Rolodex">
+          Publish
+        </button>
+        <button type="button" id="rolodex-toggle-btn" class="btn-subtle btn-xs" aria-expanded="false" aria-controls="rolodex-panel">
+          Rolodex (<span id="rolodex-count">0</span>)
+        </button>
       </div>
 
-      <!-- Very Bottom: Roll History -->
-      <section class="panel" aria-label="Roll history">
-        <div class="section-heading">
-          <span>Roll History</span>
-          <button type="button" id="clear-history-btn" class="btn-subtle">Clear</button>
+      <div class="toolbar-group">
+        <button type="button" id="layout-lock-btn" class="btn-subtle btn-xs" aria-pressed="false" title="Lock or unlock moving and resizing tiles">
+          Layout: Unlocked
+        </button>
+        <div class="tiles-menu-wrap" id="tiles-menu-wrap">
+          <button type="button" id="tiles-menu-btn" class="btn-subtle btn-xs" aria-expanded="false" aria-controls="tiles-menu">
+            Tiles ▾
+          </button>
+          <div id="tiles-menu" class="tiles-menu" hidden></div>
         </div>
-        <ul id="history-list" class="history-list">
-          <li class="history-empty">No rolls logged yet.</li>
-        </ul>
+        <button type="button" id="layout-reset-btn" class="btn-subtle btn-xs" title="Reset all tile positions and sizes">
+          Reset Layout
+        </button>
+      </div>
+    </div>
+
+    <!-- Shared Rolodex Drawer (Local Preview; Backend-Ready) -->
+    <section id="rolodex-panel" class="panel rolodex-panel" aria-label="Shared character sheet rolodex" hidden>
+      <div class="rolodex-header">
+        <div>
+          <h2 class="section-heading" style="margin-bottom: 2px;">Character Rolodex</h2>
+          <p class="mode-caption" style="margin: 0;">
+            Published sheets appear here. Currently running in local preview mode — ready to connect to a cloud backend later.
+          </p>
+        </div>
+        <button type="button" id="rolodex-close-btn" class="btn-subtle btn-xs">Close</button>
+      </div>
+      <div id="rolodex-list" class="rolodex-list"></div>
+    </section>
+
+    <!-- 12-Column Snap-to-Grid Movable & Scalable Tile Board -->
+    <div id="tile-board" class="tile-board">
+      <!-- Tile 0: Dice Roller -->
+      <section class="board-tile" data-tile-id="roller" aria-label="Dice Roller tile">
+        <header class="tile-header" draggable="true">
+          <div class="tile-header-left">
+            <span class="tile-drag-grip" aria-hidden="true" title="Drag to move tile">⋮⋮</span>
+            <h2 class="tile-title">Dice Roller</h2>
+            <span id="roller-active-skill" class="tile-pill" hidden></span>
+          </div>
+          <div class="tile-header-actions">
+            <button type="button" class="tile-icon-btn" data-tile-collapse aria-expanded="true" title="Collapse tile">−</button>
+          </div>
+        </header>
+
+        <div class="tile-body">
+          <div class="stack-md">
+            <!-- Dice Visualizer + Roll Button -->
+            <div class="roller-subblock" aria-live="polite">
+              <div class="result-header">
+                <div class="result-readout">
+                  <span id="result-number" class="result-number">—</span>
+                  <span id="result-unit" class="result-unit">Ready to roll</span>
+                </div>
+                <div id="result-breakdown" class="result-breakdown">Sum · 3d6e</div>
+              </div>
+
+              <div id="alerts-list" class="alerts-list"></div>
+
+              <div id="dice-tray" class="dice-tray">
+                <div class="tray-empty">Click Roll or press Space to toss your d6 pool.</div>
+              </div>
+
+              <div class="visualizer-roll-bar">
+                <button type="button" id="roll-button" class="btn-roll">Roll 3d6e</button>
+                <button type="button" id="add-ki-button" class="btn-ki" disabled title="Roll first to add a Ki Die">
+                  Add Ki Die
+                </button>
+              </div>
+            </div>
+
+            <!-- Evaluation Mode, Dice Count & Flat Modifier, Exploding Dice -->
+            <div class="roller-subblock">
+              <div class="settings-group">
+                <h3 class="section-heading">1. Evaluation Mode</h3>
+                <div class="segmented cols-2" id="eval-mode-group" role="radiogroup" aria-label="Evaluation Mode">
+                  <button type="button" data-eval="sum" class="is-active" aria-checked="true">Sum Total</button>
+                  <button type="button" data-eval="pool" aria-checked="false">Success Pool</button>
+                </div>
+
+                <div id="pool-threshold-row" class="sub-control" hidden>
+                  <span>Success on</span>
+                  <div class="quick-picks" style="margin-top: 0;" id="threshold-picks">
+                    <button type="button" class="chip-btn" data-threshold="1">1+</button>
+                    <button type="button" class="chip-btn" data-threshold="2">2+</button>
+                    <button type="button" class="chip-btn" data-threshold="3">3+</button>
+                    <button type="button" class="chip-btn" data-threshold="4">4+</button>
+                    <button type="button" class="chip-btn is-active" data-threshold="5">5+</button>
+                    <button type="button" class="chip-btn" data-threshold="6">6</button>
+                  </div>
+                </div>
+
+                <p id="eval-caption" class="mode-caption">Adds all rolled dice together plus your flat modifier.</p>
+              </div>
+
+              <div class="settings-group">
+                <div class="roll-controls-grid">
+                  <div>
+                    <label class="field-label" for="dice-count-input">Number of d6</label>
+                    <div class="stepper">
+                      <button type="button" id="dice-dec" aria-label="Decrease dice count">−</button>
+                      <input
+                        id="dice-count-input"
+                        type="number"
+                        min="1"
+                        max="100"
+                        value="3"
+                        inputmode="numeric"
+                      />
+                      <button type="button" id="dice-inc" aria-label="Increase dice count">+</button>
+                    </div>
+                  </div>
+
+                  <div>
+                    <label class="field-label" for="modifier-input">Flat Modifier</label>
+                    <div class="stepper">
+                      <button type="button" id="mod-dec" aria-label="Decrease modifier">−</button>
+                      <input
+                        id="modifier-input"
+                        type="number"
+                        min="-999"
+                        max="999"
+                        value="0"
+                        inputmode="numeric"
+                      />
+                      <button type="button" id="mod-inc" aria-label="Increase modifier">+</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="settings-group" id="explode-settings-group">
+                <div class="section-heading">
+                  <span>2. Exploding Dice</span>
+                  <label class="switch" title="Toggle exploding dice on or off">
+                    <input type="checkbox" id="explode-master-toggle" checked />
+                    <span class="switch-slider"></span>
+                  </label>
+                </div>
+
+                <div class="segmented cols-4" id="explode-mode-group" role="radiogroup" aria-label="Exploding dice mode">
+                  <button type="button" data-explode="off" aria-checked="false">Unmodified</button>
+                  <button type="button" data-explode="proficiency" aria-checked="false">Proficiency</button>
+                  <button type="button" data-explode="expertise" class="is-active" aria-checked="true">Expertise</button>
+                  <button type="button" data-explode="mastery" aria-checked="false">Mastery</button>
+                </div>
+
+                <p id="explode-caption" class="mode-caption">
+                  Expertise: every 6 spawns another d6 and keeps chaining on further 6s.
+                </p>
+              </div>
+
+              <div class="settings-group">
+                <div class="section-heading">
+                  <span>3. Special Number Rules</span>
+                </div>
+                <div id="rules-list"></div>
+              </div>
+            </div>
+
+            <!-- Roll History -->
+            <div class="roller-subblock">
+              <div class="section-heading">
+                <span>Roll History</span>
+                <button type="button" id="clear-history-btn" class="btn-subtle btn-xs">Clear</button>
+              </div>
+              <ul id="history-list" class="history-list">
+                <li class="history-empty">No rolls logged yet.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+        <div class="tile-resize-handle" data-tile-resize title="Drag to resize tile" aria-hidden="true"></div>
+      </section>
+
+      <!-- Tile 2: Skills -->
+      <section class="board-tile" data-tile-id="skills" aria-label="Skills tile">
+        <header class="tile-header" draggable="true">
+          <div class="tile-header-left">
+            <span class="tile-drag-grip" aria-hidden="true" title="Drag to move tile">⋮⋮</span>
+            <h2 class="tile-title">Skills</h2>
+          </div>
+          <div class="tile-header-actions">
+            <button type="button" id="add-subskill-btn" class="btn-subtle btn-xs">+ Add Skill</button>
+            <button type="button" class="tile-icon-btn" data-tile-collapse aria-expanded="true" title="Collapse tile">−</button>
+          </div>
+        </header>
+        <div class="tile-body">
+          <div id="superskills-bar" class="superskills-bar"></div>
+          <div id="subskills-list" class="subskills-list"></div>
+        </div>
+        <div class="tile-resize-handle" data-tile-resize title="Drag to resize tile" aria-hidden="true"></div>
+      </section>
+
+      <!-- Tile 1: Bio -->
+      <section class="board-tile" data-tile-id="bio" aria-label="Bio tile">
+        <header class="tile-header" draggable="true">
+          <div class="tile-header-left">
+            <span class="tile-drag-grip" aria-hidden="true" title="Drag to move tile">⋮⋮</span>
+            <h2 class="tile-title">Bio</h2>
+          </div>
+          <div class="tile-header-actions">
+            <button type="button" class="tile-icon-btn" data-tile-collapse aria-expanded="true" title="Collapse tile">−</button>
+          </div>
+        </header>
+        <div class="tile-body" id="bio-tile-body"></div>
+        <div class="tile-resize-handle" data-tile-resize title="Drag to resize tile" aria-hidden="true"></div>
+      </section>
+
+      <!-- Tile 3: Powers -->
+      <section class="board-tile" data-tile-id="powers" aria-label="Powers tile">
+        <header class="tile-header" draggable="true">
+          <div class="tile-header-left">
+            <span class="tile-drag-grip" aria-hidden="true" title="Drag to move tile">⋮⋮</span>
+            <h2 class="tile-title">Powers</h2>
+          </div>
+          <div class="tile-header-actions">
+            <button type="button" id="add-power-btn" class="btn-subtle btn-xs">+ Custom Power</button>
+            <button type="button" class="tile-icon-btn" data-tile-collapse aria-expanded="true" title="Collapse tile">−</button>
+          </div>
+        </header>
+        <div class="tile-body" id="powers-tile-body"></div>
+        <div class="tile-resize-handle" data-tile-resize title="Drag to resize tile" aria-hidden="true"></div>
+      </section>
+
+      <!-- Tile 4: Schools -->
+      <section class="board-tile" data-tile-id="schools" aria-label="Schools tile">
+        <header class="tile-header" draggable="true">
+          <div class="tile-header-left">
+            <span class="tile-drag-grip" aria-hidden="true" title="Drag to move tile">⋮⋮</span>
+            <h2 class="tile-title">Schools</h2>
+          </div>
+          <div class="tile-header-actions">
+            <button type="button" class="tile-icon-btn" data-tile-collapse aria-expanded="true" title="Collapse tile">−</button>
+          </div>
+        </header>
+        <div class="tile-body" id="schools-tile-body"></div>
+        <div class="tile-resize-handle" data-tile-resize title="Drag to resize tile" aria-hidden="true"></div>
+      </section>
+
+      <!-- Tile 5: Background, Race, Titles -->
+      <section class="board-tile" data-tile-id="background" aria-label="Background, Race, and Titles tile">
+        <header class="tile-header" draggable="true">
+          <div class="tile-header-left">
+            <span class="tile-drag-grip" aria-hidden="true" title="Drag to move tile">⋮⋮</span>
+            <h2 class="tile-title">Background, Race &amp; Titles</h2>
+          </div>
+          <div class="tile-header-actions">
+            <button type="button" id="add-bg-row-btn" class="btn-subtle btn-xs">+ Add Row</button>
+            <button type="button" class="tile-icon-btn" data-tile-collapse aria-expanded="true" title="Collapse tile">−</button>
+          </div>
+        </header>
+        <div class="tile-body" id="background-tile-body"></div>
+        <div class="tile-resize-handle" data-tile-resize title="Drag to resize tile" aria-hidden="true"></div>
+      </section>
+
+      <!-- Tile 6: Reminders -->
+      <section class="board-tile" data-tile-id="reminders" aria-label="Reminders tile">
+        <header class="tile-header" draggable="true">
+          <div class="tile-header-left">
+            <span class="tile-drag-grip" aria-hidden="true" title="Drag to move tile">⋮⋮</span>
+            <h2 class="tile-title">Reminders</h2>
+          </div>
+          <div class="tile-header-actions">
+            <button type="button" class="tile-icon-btn" data-tile-collapse aria-expanded="true" title="Collapse tile">−</button>
+          </div>
+        </header>
+        <div class="tile-body" id="reminders-tile-body"></div>
+        <div class="tile-resize-handle" data-tile-resize title="Drag to resize tile" aria-hidden="true"></div>
       </section>
     </div>
   </main>
@@ -2707,6 +3478,9 @@ const STORAGE_KEYS = Object.freeze({
   PROFILE: 'ttrpg_d6_roller_profile_v1',
   HISTORY: 'ttrpg_d6_roller_history_v1',
   LEGACY_SETTINGS: 'ttrpg_d6_roller_settings_v1',
+  SHEETS: 'ttrpg_d6_roller_sheets_v1',
+  TILE_LAYOUT: 'ttrpg_d6_roller_tile_layout_v1',
+  ROLODEX: 'ttrpg_d6_roller_rolodex_v1',
 });
 
 function createBrowserStorage(backend = null) {
@@ -2841,6 +3615,52 @@ function createBrowserStorage(backend = null) {
     removeRaw(STORAGE_KEYS.HISTORY);
   }
 
+  function loadSheets() {
+    try {
+      const raw = getRaw(STORAGE_KEYS.SHEETS);
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      return parsed && typeof parsed === 'object' ? parsed : null;
+    } catch {
+      return null;
+    }
+  }
+
+  function saveSheets(sheetsBundle) {
+    return setRaw(STORAGE_KEYS.SHEETS, JSON.stringify(sheetsBundle));
+  }
+
+  function loadTileLayout() {
+    try {
+      const raw = getRaw(STORAGE_KEYS.TILE_LAYOUT);
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      return parsed && typeof parsed === 'object' ? parsed : null;
+    } catch {
+      return null;
+    }
+  }
+
+  function saveTileLayout(layout) {
+    return setRaw(STORAGE_KEYS.TILE_LAYOUT, JSON.stringify(layout));
+  }
+
+  function loadRolodex() {
+    try {
+      const raw = getRaw(STORAGE_KEYS.ROLODEX);
+      if (!raw) return [];
+      const parsed = JSON.parse(raw);
+      return Array.isArray(parsed) ? parsed : [];
+    } catch {
+      return [];
+    }
+  }
+
+  function saveRolodex(entries) {
+    const safe = Array.isArray(entries) ? entries : [];
+    return setRaw(STORAGE_KEYS.ROLODEX, JSON.stringify(safe));
+  }
+
   return {
     get mode() {
       return mode;
@@ -2853,6 +3673,12 @@ function createBrowserStorage(backend = null) {
     loadHistory,
     saveHistory,
     clearHistory,
+    loadSheets,
+    saveSheets,
+    loadTileLayout,
+    saveTileLayout,
+    loadRolodex,
+    saveRolodex,
   };
 }
 
@@ -3277,6 +4103,1556 @@ function computeThemeCssVars(rawAppearance) {
 }
 
 
+/**
+ * Character Sheet Data Model, Tile Layout Schema & Rolodex Adapter
+ * ----------------------------------------------------------------
+ * Pure, zero-dependency data helpers for the 6 Character Sheet tiles plus the
+ * movable/scalable Dice Roller tile. Designed local-first with a pluggable
+ * async Rolodex adapter so a cloud backend (Supabase or Google Apps Script)
+ * can be wired later without changing any UI or sheet data structures.
+ */
+
+const SUPERSKILLS = Object.freeze([
+  { id: 'mental', label: 'Mental' },
+  { id: 'physical', label: 'Physical' },
+  { id: 'spiritual', label: 'Spiritual' },
+]);
+
+const SUBSKILL_EXPLODE_MODES = Object.freeze([
+  'off',
+  'proficiency',
+  'expertise',
+  'mastery',
+]);
+
+const TILE_DEFS = Object.freeze([
+  { id: 'roller', title: 'Dice Roller', defaultColSpan: 6, defaultRowSpan: 9, minCol: 4, minRow: 4 },
+  { id: 'skills', title: 'Skills', defaultColSpan: 6, defaultRowSpan: 6, minCol: 4, minRow: 4 },
+  { id: 'bio', title: 'Bio', defaultColSpan: 6, defaultRowSpan: 4, minCol: 3, minRow: 3 },
+  { id: 'powers', title: 'Powers', defaultColSpan: 6, defaultRowSpan: 4, minCol: 3, minRow: 3 },
+  { id: 'schools', title: 'Schools', defaultColSpan: 4, defaultRowSpan: 3, minCol: 3, minRow: 2 },
+  { id: 'background', title: 'Background, Race & Titles', defaultColSpan: 4, defaultRowSpan: 3, minCol: 3, minRow: 2 },
+  { id: 'reminders', title: 'Reminders', defaultColSpan: 4, defaultRowSpan: 3, minCol: 3, minRow: 2 },
+]);
+
+const GRID_COLUMNS = 12;
+const GRID_MAX_ROWS = 16;
+
+function createDefaultTileLayout() {
+  return {
+    locked: false,
+    tiles: TILE_DEFS.map((def, idx) => ({
+      id: def.id,
+      order: idx,
+      colSpan: def.defaultColSpan,
+      rowSpan: def.defaultRowSpan,
+      collapsed: false,
+      visible: true,
+    })),
+  };
+}
+
+function normalizeTileLayout(raw) {
+  const defaults = createDefaultTileLayout();
+  if (!raw || typeof raw !== 'object') return defaults;
+
+  const rawById = new Map(
+    Array.isArray(raw.tiles)
+      ? raw.tiles.filter((t) => t && typeof t.id === 'string').map((t) => [t.id, t])
+      : []
+  );
+
+  const tiles = TILE_DEFS.map((def, idx) => {
+    const saved = rawById.get(def.id);
+    if (!saved) {
+      return {
+        id: def.id,
+        order: idx,
+        colSpan: def.defaultColSpan,
+        rowSpan: def.defaultRowSpan,
+        collapsed: false,
+        visible: true,
+      };
+    }
+
+    const colSpan = Math.min(
+      GRID_COLUMNS,
+      Math.max(def.minCol, Number.parseInt(saved.colSpan, 10) || def.defaultColSpan)
+    );
+    const rowSpan = Math.min(
+      GRID_MAX_ROWS,
+      Math.max(def.minRow, Number.parseInt(saved.rowSpan, 10) || def.defaultRowSpan)
+    );
+    const order = Number.isFinite(Number(saved.order)) ? Number(saved.order) : idx;
+
+    return {
+      id: def.id,
+      order,
+      colSpan,
+      rowSpan,
+      collapsed: Boolean(saved.collapsed),
+      visible: saved.visible !== false,
+    };
+  });
+
+  tiles.sort((a, b) => a.order - b.order);
+  tiles.forEach((t, i) => {
+    t.order = i;
+  });
+
+  return {
+    locked: Boolean(raw.locked),
+    tiles,
+  };
+}
+
+function reorderTileLayout(layout, sourceId, targetId) {
+  if (!sourceId || !targetId || sourceId === targetId) return layout;
+  const normalized = normalizeTileLayout(layout);
+  const list = [...normalized.tiles];
+  const fromIdx = list.findIndex((t) => t.id === sourceId);
+  const toIdx = list.findIndex((t) => t.id === targetId);
+  if (fromIdx === -1 || toIdx === -1) return normalized;
+
+  const [moved] = list.splice(fromIdx, 1);
+  list.splice(toIdx, 0, moved);
+  list.forEach((t, i) => {
+    t.order = i;
+  });
+
+  return { ...normalized, tiles: list };
+}
+
+function resizeTileInLayout(layout, tileId, nextColSpan, nextRowSpan) {
+  const normalized = normalizeTileLayout(layout);
+  const def = TILE_DEFS.find((d) => d.id === tileId);
+  if (!def) return normalized;
+
+  const colSpan = Math.min(
+    GRID_COLUMNS,
+    Math.max(def.minCol, Math.round(Number(nextColSpan) || def.defaultColSpan))
+  );
+  const rowSpan = Math.min(
+    GRID_MAX_ROWS,
+    Math.max(def.minRow, Math.round(Number(nextRowSpan) || def.defaultRowSpan))
+  );
+
+  return {
+    ...normalized,
+    tiles: normalized.tiles.map((t) =>
+      t.id === tileId ? { ...t, colSpan, rowSpan } : t
+    ),
+  };
+}
+
+function makeSheetId(prefix = 'sheet') {
+  return `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
+}
+
+function createDefaultSubskills() {
+  return [
+    { id: 'sub-resilience', name: 'Resilience', superskill: 'physical', modifier: 0, explodeMode: 'off', isDefault: true },
+    { id: 'sub-reactions', name: 'Reactions', superskill: 'physical', modifier: 0, explodeMode: 'off', isDefault: true },
+    { id: 'sub-looking', name: 'Looking', superskill: 'mental', modifier: 0, explodeMode: 'off', isDefault: true },
+    { id: 'sub-moving', name: 'Moving', superskill: 'physical', modifier: 0, explodeMode: 'off', isDefault: true },
+    { id: 'sub-attacking', name: 'Attacking', superskill: 'physical', modifier: 0, explodeMode: 'off', isDefault: true },
+    { id: 'sub-defending', name: 'Defending', superskill: 'physical', modifier: 0, explodeMode: 'off', isDefault: true },
+    { id: 'sub-moving-others', name: 'Moving Others / Things', superskill: 'physical', modifier: 0, explodeMode: 'off', isDefault: true },
+  ];
+}
+
+function createDefaultCharacterSheet(name = 'New Character') {
+  return {
+    id: makeSheetId('char'),
+    editKey: makeSheetId('key'),
+    visibility: 'private',
+    publishedAt: null,
+    updatedAt: new Date().toISOString(),
+
+    bio: {
+      name,
+      hpCurrent: 10,
+      hpMax: 10,
+      kiCurrent: 3,
+      kiMax: 3,
+      race: '',
+      size: 'Medium',
+      speedLand: '30',
+      speedWater: '',
+      speedAir: '',
+      wounds: '0',
+      naebuLevel: '0',
+      oebuMaebopType: 'Oebu',
+      oebuMaebopLevel: '0',
+      resistances: '',
+    },
+
+    skills: {
+      superskills: {
+        mental: 0,
+        physical: 0,
+        spiritual: 0,
+      },
+      subskills: createDefaultSubskills(),
+    },
+
+    powers: [
+      { id: 'pwr-slot-1', name: '', actionCost: '', kiCost: '', description: '', isPredefined: true },
+      { id: 'pwr-slot-2', name: '', actionCost: '', kiCost: '', description: '', isPredefined: true },
+    ],
+
+    schools: {
+      notes: '',
+    },
+
+    background: [
+      { id: 'bg-1', title: 'Background', description: '' },
+      { id: 'bg-2', title: 'Race', description: '' },
+      { id: 'bg-3', title: 'Titles', description: '' },
+    ],
+
+    reminders: {
+      combatDie: '1d6',
+      actionsRemaining: 3,
+      actionsMax: 3,
+      cheatsheetVisible: false,
+      cheatsheetText: 'Sum Total: Superskill Mod + Subskill Mod + d6 pool (Subskill exploding tier).\nKi Die: Always Expertise (or Mastery if base roll has Mastery).',
+    },
+  };
+}
+
+function clampInt(val, min, max, fallback = 0) {
+  const n = Number.parseInt(val, 10);
+  if (Number.isNaN(n)) return fallback;
+  return Math.min(max, Math.max(min, n));
+}
+
+function normalizeSubskill(raw, idx = 0) {
+  const src = raw && typeof raw === 'object' ? raw : {};
+  const validSuper = SUPERSKILLS.some((s) => s.id === src.superskill) ? src.superskill : 'physical';
+  const validExplode = SUBSKILL_EXPLODE_MODES.includes(src.explodeMode) ? src.explodeMode : 'off';
+  return {
+    id: typeof src.id === 'string' && src.id.trim() ? src.id.trim() : `sub-${idx + 1}`,
+    name: typeof src.name === 'string' ? src.name.slice(0, 48) : `Skill ${idx + 1}`,
+    superskill: validSuper,
+    modifier: clampInt(src.modifier, -99, 99, 0),
+    explodeMode: validExplode,
+    isDefault: Boolean(src.isDefault),
+  };
+}
+
+function normalizeCharacterSheet(raw) {
+  const base = createDefaultCharacterSheet();
+  if (!raw || typeof raw !== 'object') return base;
+
+  const rawBio = raw.bio && typeof raw.bio === 'object' ? raw.bio : {};
+  const rawSkills = raw.skills && typeof raw.skills === 'object' ? raw.skills : {};
+  const rawSuper = rawSkills.superskills && typeof rawSkills.superskills === 'object' ? rawSkills.superskills : {};
+  const rawRem = raw.reminders && typeof raw.reminders === 'object' ? raw.reminders : {};
+
+  return {
+    id: typeof raw.id === 'string' && raw.id.trim() ? raw.id.trim() : base.id,
+    editKey: typeof raw.editKey === 'string' && raw.editKey.trim() ? raw.editKey.trim() : base.editKey,
+    visibility: raw.visibility === 'public' ? 'public' : 'private',
+    publishedAt: typeof raw.publishedAt === 'string' ? raw.publishedAt : null,
+    updatedAt: typeof raw.updatedAt === 'string' ? raw.updatedAt : base.updatedAt,
+
+    bio: {
+      name: typeof rawBio.name === 'string' ? rawBio.name.slice(0, 60) : base.bio.name,
+      hpCurrent: clampInt(rawBio.hpCurrent, -999, 9999, base.bio.hpCurrent),
+      hpMax: clampInt(rawBio.hpMax, 0, 9999, base.bio.hpMax),
+      kiCurrent: clampInt(rawBio.kiCurrent, 0, 999, base.bio.kiCurrent),
+      kiMax: clampInt(rawBio.kiMax, 0, 999, base.bio.kiMax),
+      race: typeof rawBio.race === 'string' ? rawBio.race.slice(0, 60) : '',
+      size: typeof rawBio.size === 'string' ? rawBio.size.slice(0, 32) : base.bio.size,
+      speedLand: typeof rawBio.speedLand === 'string' ? rawBio.speedLand.slice(0, 24) : base.bio.speedLand,
+      speedWater: typeof rawBio.speedWater === 'string' ? rawBio.speedWater.slice(0, 24) : '',
+      speedAir: typeof rawBio.speedAir === 'string' ? rawBio.speedAir.slice(0, 24) : '',
+      wounds: typeof rawBio.wounds === 'string' ? rawBio.wounds.slice(0, 40) : base.bio.wounds,
+      naebuLevel: typeof rawBio.naebuLevel === 'string' ? rawBio.naebuLevel.slice(0, 24) : base.bio.naebuLevel,
+      oebuMaebopType: rawBio.oebuMaebopType === 'Maebop' ? 'Maebop' : 'Oebu',
+      oebuMaebopLevel: typeof rawBio.oebuMaebopLevel === 'string' ? rawBio.oebuMaebopLevel.slice(0, 24) : base.bio.oebuMaebopLevel,
+      resistances: typeof rawBio.resistances === 'string' ? rawBio.resistances.slice(0, 400) : '',
+    },
+
+    skills: {
+      superskills: {
+        mental: clampInt(rawSuper.mental, -99, 99, 0),
+        physical: clampInt(rawSuper.physical, -99, 99, 0),
+        spiritual: clampInt(rawSuper.spiritual, -99, 99, 0),
+      },
+      subskills: Array.isArray(rawSkills.subskills) && rawSkills.subskills.length > 0
+        ? rawSkills.subskills.map((s, i) => normalizeSubskill(s, i))
+        : base.skills.subskills,
+    },
+
+    powers: Array.isArray(raw.powers)
+      ? raw.powers.filter(Boolean).map((p, i) => ({
+          id: typeof p.id === 'string' && p.id.trim() ? p.id.trim() : `pwr-${i + 1}`,
+          name: typeof p.name === 'string' ? p.name.slice(0, 60) : '',
+          actionCost: typeof p.actionCost === 'string' ? p.actionCost.slice(0, 32) : '',
+          kiCost: typeof p.kiCost === 'string' ? p.kiCost.slice(0, 24) : '',
+          description: typeof p.description === 'string' ? p.description.slice(0, 600) : '',
+          isPredefined: Boolean(p.isPredefined),
+        }))
+      : base.powers,
+
+    schools: {
+      notes: raw.schools && typeof raw.schools.notes === 'string' ? raw.schools.notes.slice(0, 1200) : '',
+    },
+
+    background: Array.isArray(raw.background)
+      ? raw.background.filter(Boolean).map((row, i) => ({
+          id: typeof row.id === 'string' && row.id.trim() ? row.id.trim() : `bg-${i + 1}`,
+          title: typeof row.title === 'string' ? row.title.slice(0, 60) : '',
+          description: typeof row.description === 'string' ? row.description.slice(0, 800) : '',
+        }))
+      : base.background,
+
+    reminders: {
+      combatDie: typeof rawRem.combatDie === 'string' ? rawRem.combatDie.slice(0, 32) : base.reminders.combatDie,
+      actionsRemaining: clampInt(rawRem.actionsRemaining, 0, 20, base.reminders.actionsRemaining),
+      actionsMax: clampInt(rawRem.actionsMax, 1, 20, base.reminders.actionsMax),
+      cheatsheetVisible: Boolean(rawRem.cheatsheetVisible),
+      cheatsheetText: typeof rawRem.cheatsheetText === 'string'
+        ? rawRem.cheatsheetText.slice(0, 1500)
+        : base.reminders.cheatsheetText,
+    },
+  };
+}
+
+/**
+ * Computes the exact dice roll parameters for a Subskill:
+ * Total Modifier = Superskill Modifier + Subskill Modifier
+ * Exploding Dice Mode = Subskill's exploding dice mode (Superskills have none).
+ */
+function computeSubskillRoll(sheet, subskillId, diceCount = 3) {
+  const safeSheet = normalizeCharacterSheet(sheet);
+  const sub = safeSheet.skills.subskills.find((s) => s.id === subskillId);
+  if (!sub) return null;
+
+  const superskillMod = safeSheet.skills.superskills[sub.superskill] ?? 0;
+  const subskillMod = sub.modifier ?? 0;
+  const totalModifier = superskillMod + subskillMod;
+  const superMeta = SUPERSKILLS.find((s) => s.id === sub.superskill);
+
+  return {
+    subskillId: sub.id,
+    label: sub.name || 'Unnamed Skill',
+    superskill: sub.superskill,
+    superskillLabel: superMeta ? superMeta.label : sub.superskill,
+    superskillMod,
+    subskillMod,
+    totalModifier,
+    explodeMode: sub.explodeMode,
+    diceCount: clampInt(diceCount, 1, 100, 3),
+  };
+}
+
+/**
+ * Local-first Rolodex adapter with the exact async interface a cloud backend
+ * (Supabase or Google Apps Script) will implement later—zero UI rework needed.
+ */
+function createLocalRolodexAdapter(storage) {
+  return {
+    backendName: 'local-preview',
+    async listPublic() {
+      const items = storage.loadRolodex();
+      return items.map((item) => normalizeCharacterSheet(item));
+    },
+    async publishSheet(sheet) {
+      const clean = normalizeCharacterSheet({
+        ...sheet,
+        visibility: 'public',
+        publishedAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+      });
+      // Strip private editKey from public Rolodex snapshot
+      const publicCopy = { ...clean, editKey: '' };
+      const existing = storage.loadRolodex();
+      const idx = existing.findIndex((s) => s.id === clean.id);
+      const next = idx !== -1
+        ? existing.map((s, i) => (i === idx ? publicCopy : s))
+        : [publicCopy, ...existing];
+      storage.saveRolodex(next);
+      return clean;
+    },
+    async unpublishSheet(sheetId) {
+      const existing = storage.loadRolodex();
+      const next = existing.filter((s) => s.id !== sheetId);
+      storage.saveRolodex(next);
+      return true;
+    },
+  };
+}
+
+
+/**
+ * Snap-to-Grid Movable & Scalable Tile Board Engine
+ * -------------------------------------------------
+ * Manages a 12-column CSS Grid of tiles that can be:
+ *  - Dragged by their header to reorder / snap into another tile's slot
+ *  - Resized from their bottom-right handle, snapping cleanly to grid columns & rows
+ *  - Collapsed/expanded individually or locked globally via a Lock Layout toggle
+ */
+
+const ROW_UNIT_PX = 56;
+const GRID_GAP_PX = 14;
+
+function initTileBoard({ boardEl, getLayout, onLayoutChange }) {
+  if (!boardEl) return { applyLayout: () => {} };
+
+  let dragSourceId = null;
+
+  function applyLayout() {
+    const layout = getLayout();
+    boardEl.classList.toggle('is-layout-locked', Boolean(layout.locked));
+
+    const tilesById = new Map();
+    boardEl.querySelectorAll('.board-tile[data-tile-id]').forEach((el) => {
+      tilesById.set(el.dataset.tileId, el);
+    });
+
+    layout.tiles.forEach((tileState) => {
+      const el = tilesById.get(tileState.id);
+      if (!el) return;
+
+      el.hidden = !tileState.visible;
+      el.classList.toggle('is-collapsed', Boolean(tileState.collapsed));
+      el.style.setProperty('--tile-col-span', String(tileState.colSpan));
+      el.style.setProperty('--tile-row-span', String(tileState.collapsed ? 1 : tileState.rowSpan));
+      el.style.order = String(tileState.order);
+
+      // Re-append in sorted DOM order so CSS grid-auto-flow: dense & keyboard tab order match
+      boardEl.appendChild(el);
+
+      const collapseBtn = el.querySelector('[data-tile-collapse]');
+      if (collapseBtn) {
+        collapseBtn.textContent = tileState.collapsed ? '+' : '−';
+        collapseBtn.setAttribute('aria-expanded', String(!tileState.collapsed));
+        collapseBtn.title = tileState.collapsed ? 'Expand tile' : 'Collapse tile';
+      }
+
+      const header = el.querySelector('.tile-header');
+      if (header) {
+        header.draggable = !layout.locked;
+      }
+    });
+  }
+
+  // Collapse toggle
+  boardEl.addEventListener('click', (e) => {
+    const collapseBtn = e.target.closest('[data-tile-collapse]');
+    if (!collapseBtn) return;
+    const tileEl = collapseBtn.closest('.board-tile[data-tile-id]');
+    if (!tileEl) return;
+    const tileId = tileEl.dataset.tileId;
+    const layout = getLayout();
+    const next = {
+      ...layout,
+      tiles: layout.tiles.map((t) =>
+        t.id === tileId ? { ...t, collapsed: !t.collapsed } : t
+      ),
+    };
+    onLayoutChange(next);
+    applyLayout();
+  });
+
+  // HTML5 Drag & Drop on tile headers for clean snap-to-grid reordering
+  boardEl.addEventListener('dragstart', (e) => {
+    const layout = getLayout();
+    if (layout.locked) {
+      e.preventDefault();
+      return;
+    }
+    const header = e.target.closest('.tile-header');
+    if (!header || e.target.closest('button, input, select, a')) {
+      e.preventDefault();
+      return;
+    }
+    const tileEl = header.closest('.board-tile[data-tile-id]');
+    if (!tileEl) return;
+    dragSourceId = tileEl.dataset.tileId;
+    tileEl.classList.add('is-dragging');
+    if (e.dataTransfer) {
+      e.dataTransfer.effectAllowed = 'move';
+      e.dataTransfer.setData('text/plain', dragSourceId);
+    }
+  });
+
+  boardEl.addEventListener('dragover', (e) => {
+    if (!dragSourceId || getLayout().locked) return;
+    const targetTile = e.target.closest('.board-tile[data-tile-id]');
+    if (!targetTile || targetTile.dataset.tileId === dragSourceId) return;
+    e.preventDefault();
+    if (e.dataTransfer) e.dataTransfer.dropEffect = 'move';
+
+    boardEl.querySelectorAll('.board-tile.is-drop-target').forEach((el) => {
+      if (el !== targetTile) el.classList.remove('is-drop-target');
+    });
+    targetTile.classList.add('is-drop-target');
+  });
+
+  boardEl.addEventListener('dragleave', (e) => {
+    const targetTile = e.target.closest('.board-tile[data-tile-id]');
+    if (targetTile && !targetTile.contains(e.relatedTarget)) {
+      targetTile.classList.remove('is-drop-target');
+    }
+  });
+
+  boardEl.addEventListener('drop', (e) => {
+    if (!dragSourceId || getLayout().locked) return;
+    const targetTile = e.target.closest('.board-tile[data-tile-id]');
+    boardEl.querySelectorAll('.board-tile.is-drop-target').forEach((el) => el.classList.remove('is-drop-target'));
+    if (!targetTile) return;
+    e.preventDefault();
+    const targetId = targetTile.dataset.tileId;
+    if (targetId && targetId !== dragSourceId) {
+      const next = reorderTileLayout(getLayout(), dragSourceId, targetId);
+      onLayoutChange(next);
+      applyLayout();
+    }
+  });
+
+  boardEl.addEventListener('dragend', () => {
+    dragSourceId = null;
+    boardEl.querySelectorAll('.board-tile.is-dragging, .board-tile.is-drop-target').forEach((el) => {
+      el.classList.remove('is-dragging', 'is-drop-target');
+    });
+  });
+
+  // Pointer-based Snap-to-Grid Corner Resize Handle
+  boardEl.addEventListener('pointerdown', (e) => {
+    const handle = e.target.closest('[data-tile-resize]');
+    if (!handle) return;
+    const layout = getLayout();
+    if (layout.locked) return;
+
+    const tileEl = handle.closest('.board-tile[data-tile-id]');
+    if (!tileEl) return;
+    const tileId = tileEl.dataset.tileId;
+    const tileState = layout.tiles.find((t) => t.id === tileId);
+    const def = TILE_DEFS.find((d) => d.id === tileId);
+    if (!tileState || !def) return;
+
+    e.preventDefault();
+    handle.setPointerCapture?.(e.pointerId);
+
+    const boardRect = boardEl.getBoundingClientRect();
+    const colUnitPx = (boardRect.width - GRID_GAP_PX * (GRID_COLUMNS - 1)) / GRID_COLUMNS;
+    const startX = e.clientX;
+    const startY = e.clientY;
+    const startCol = tileState.colSpan;
+    const startRow = tileState.rowSpan;
+
+    let previewCol = startCol;
+    let previewRow = startRow;
+
+    tileEl.classList.add('is-resizing');
+    const badge = document.createElement('div');
+    badge.className = 'tile-resize-badge';
+    badge.textContent = `${previewCol} × ${previewRow}`;
+    tileEl.appendChild(badge);
+
+    const onMove = (ev) => {
+      const dx = ev.clientX - startX;
+      const dy = ev.clientY - startY;
+      const deltaCols = Math.round(dx / Math.max(24, colUnitPx + GRID_GAP_PX));
+      const deltaRows = Math.round(dy / (ROW_UNIT_PX + GRID_GAP_PX));
+
+      const nextCol = Math.min(GRID_COLUMNS, Math.max(def.minCol, startCol + deltaCols));
+      const nextRow = Math.min(GRID_MAX_ROWS, Math.max(def.minRow, startRow + deltaRows));
+
+      if (nextCol !== previewCol || nextRow !== previewRow) {
+        previewCol = nextCol;
+        previewRow = nextRow;
+        tileEl.style.setProperty('--tile-col-span', String(previewCol));
+        tileEl.style.setProperty('--tile-row-span', String(previewRow));
+        badge.textContent = `${previewCol} × ${previewRow}`;
+      }
+    };
+
+    const onUp = () => {
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', onUp);
+      window.removeEventListener('pointercancel', onUp);
+      tileEl.classList.remove('is-resizing');
+      badge.remove();
+
+      if (previewCol !== startCol || previewRow !== startRow) {
+        const next = resizeTileInLayout(getLayout(), tileId, previewCol, previewRow);
+        onLayoutChange(next);
+        applyLayout();
+      }
+    };
+
+    window.addEventListener('pointermove', onMove);
+    window.addEventListener('pointerup', onUp);
+    window.addEventListener('pointercancel', onUp);
+  });
+
+  applyLayout();
+  return { applyLayout };
+}
+
+
+/**
+ * Character Sheet UI Controller (All 6 Tiles + Board Toolbar + Rolodex Preview)
+ * -----------------------------------------------------------------------------
+ * Renders and persists the movable/scalable Character Sheet tiles and connects
+ * Subskill rolls directly to the Dice Roller tile.
+ */
+
+const EXPLODE_OPTION_LABELS = {
+  off: 'Unmodified',
+  proficiency: 'Proficiency',
+  expertise: 'Expertise',
+  mastery: 'Mastery',
+};
+
+function fmtSigned(n) {
+  const num = Number(n) || 0;
+  return num >= 0 ? `+${num}` : `${num}`;
+}
+
+function initCharacterSheetWorkspace({ storage, getDiceCount, onRollSkill }) {
+  const rolodex = createLocalRolodexAdapter(storage);
+
+  // Load or initialize character sheets
+  function loadInitialSheets() {
+    const saved = storage.loadSheets();
+    if (saved && Array.isArray(saved.sheets) && saved.sheets.length > 0) {
+      const sheets = saved.sheets.map((s) => normalizeCharacterSheet(s));
+      const activeId = sheets.some((s) => s.id === saved.activeId) ? saved.activeId : sheets[0].id;
+      return { activeId, sheets };
+    }
+    const first = createDefaultCharacterSheet('My Character');
+    return { activeId: first.id, sheets: [first] };
+  }
+
+  let sheetsState = loadInitialSheets();
+  let tileLayout = normalizeTileLayout(storage.loadTileLayout());
+  let rolodexEntries = [];
+
+  const getActiveSheet = () =>
+    sheetsState.sheets.find((s) => s.id === sheetsState.activeId) || sheetsState.sheets[0];
+
+  function persistSheets() {
+    const active = getActiveSheet();
+    if (active) active.updatedAt = new Date().toISOString();
+    storage.saveSheets(sheetsState);
+  }
+
+  function persistLayout() {
+    storage.saveTileLayout(tileLayout);
+  }
+
+  // DOM refs
+  const ui = {
+    board: document.getElementById('tile-board'),
+    sheetSelect: document.getElementById('sheet-select'),
+    sheetNewBtn: document.getElementById('sheet-new-btn'),
+    sheetVisibilityBtn: document.getElementById('sheet-visibility-btn'),
+    sheetPublishBtn: document.getElementById('sheet-publish-btn'),
+    rolodexToggleBtn: document.getElementById('rolodex-toggle-btn'),
+    rolodexCount: document.getElementById('rolodex-count'),
+    rolodexPanel: document.getElementById('rolodex-panel'),
+    rolodexCloseBtn: document.getElementById('rolodex-close-btn'),
+    rolodexList: document.getElementById('rolodex-list'),
+
+    layoutLockBtn: document.getElementById('layout-lock-btn'),
+    tilesMenuWrap: document.getElementById('tiles-menu-wrap'),
+    tilesMenuBtn: document.getElementById('tiles-menu-btn'),
+    tilesMenu: document.getElementById('tiles-menu'),
+    layoutResetBtn: document.getElementById('layout-reset-btn'),
+
+    superskillsBar: document.getElementById('superskills-bar'),
+    subskillsList: document.getElementById('subskills-list'),
+    addSubskillBtn: document.getElementById('add-subskill-btn'),
+
+    bioBody: document.getElementById('bio-tile-body'),
+    powersBody: document.getElementById('powers-tile-body'),
+    addPowerBtn: document.getElementById('add-power-btn'),
+    schoolsBody: document.getElementById('schools-tile-body'),
+    backgroundBody: document.getElementById('background-tile-body'),
+    addBgRowBtn: document.getElementById('add-bg-row-btn'),
+    remindersBody: document.getElementById('reminders-tile-body'),
+  };
+
+  // Initialize 12-column snap-to-grid board
+  const board = initTileBoard({
+    boardEl: ui.board,
+    getLayout: () => tileLayout,
+    onLayoutChange: (next) => {
+      tileLayout = normalizeTileLayout(next);
+      persistLayout();
+      syncToolbarUI();
+    },
+  });
+
+  function syncToolbarUI() {
+    const active = getActiveSheet();
+    if (ui.sheetSelect) {
+      ui.sheetSelect.innerHTML = '';
+      sheetsState.sheets.forEach((s) => {
+        const opt = document.createElement('option');
+        opt.value = s.id;
+        opt.textContent = s.bio.name || 'Unnamed Character';
+        if (s.id === active.id) opt.selected = true;
+        ui.sheetSelect.appendChild(opt);
+      });
+    }
+
+    const isPublic = active.visibility === 'public';
+    if (ui.sheetVisibilityBtn) {
+      ui.sheetVisibilityBtn.textContent = isPublic ? 'Public' : 'Private';
+      ui.sheetVisibilityBtn.classList.toggle('is-public', isPublic);
+    }
+    if (ui.sheetPublishBtn) {
+      ui.sheetPublishBtn.textContent = active.publishedAt && isPublic ? 'Update' : 'Publish';
+      ui.sheetPublishBtn.classList.toggle('is-public', Boolean(active.publishedAt && isPublic));
+    }
+
+    if (ui.layoutLockBtn) {
+      ui.layoutLockBtn.textContent = tileLayout.locked ? 'Layout: Locked' : 'Layout: Unlocked';
+      ui.layoutLockBtn.setAttribute('aria-pressed', String(tileLayout.locked));
+    }
+
+    if (ui.tilesMenu) {
+      ui.tilesMenu.innerHTML = '';
+      TILE_DEFS.forEach((def) => {
+        const state = tileLayout.tiles.find((t) => t.id === def.id);
+        const label = document.createElement('label');
+        label.className = 'tiles-menu-item';
+        const cb = document.createElement('input');
+        cb.type = 'checkbox';
+        cb.checked = state ? state.visible !== false : true;
+        cb.addEventListener('change', () => {
+          tileLayout = {
+            ...tileLayout,
+            tiles: tileLayout.tiles.map((t) =>
+              t.id === def.id ? { ...t, visible: cb.checked } : t
+            ),
+          };
+          persistLayout();
+          board.applyLayout();
+        });
+        const span = document.createElement('span');
+        span.textContent = def.title;
+        label.appendChild(cb);
+        label.appendChild(span);
+        ui.tilesMenu.appendChild(label);
+      });
+    }
+  }
+
+  async function refreshRolodex() {
+    rolodexEntries = await rolodex.listPublic();
+    if (ui.rolodexCount) ui.rolodexCount.textContent = String(rolodexEntries.length);
+    if (!ui.rolodexList) return;
+
+    ui.rolodexList.innerHTML = '';
+    if (rolodexEntries.length === 0) {
+      const empty = document.createElement('div');
+      empty.className = 'rolodex-empty';
+      empty.textContent = 'No published sheets yet. Click Publish on any character to add it to the Rolodex.';
+      ui.rolodexList.appendChild(empty);
+      return;
+    }
+
+    rolodexEntries.forEach((entry) => {
+      const card = document.createElement('div');
+      card.className = 'rolodex-card';
+
+      const title = document.createElement('div');
+      title.className = 'rolodex-card-title';
+      title.textContent = entry.bio.name || 'Unnamed Character';
+
+      const meta = document.createElement('div');
+      meta.className = 'rolodex-card-meta';
+      const racePart = entry.bio.race ? `${entry.bio.race} · ` : '';
+      meta.textContent = `${racePart}HP ${entry.bio.hpCurrent}/${entry.bio.hpMax} · Ki ${entry.bio.kiCurrent}/${entry.bio.kiMax}`;
+
+      const loadBtn = document.createElement('button');
+      loadBtn.type = 'button';
+      loadBtn.className = 'btn-subtle btn-xs';
+      loadBtn.textContent = 'Open / Import Copy';
+      loadBtn.addEventListener('click', () => {
+        const existingLocal = sheetsState.sheets.find((s) => s.id === entry.id);
+        if (existingLocal) {
+          sheetsState.activeId = existingLocal.id;
+        } else {
+          const copy = normalizeCharacterSheet({
+            ...entry,
+            id: `char-${Date.now().toString(36)}`,
+            visibility: 'private',
+            publishedAt: null,
+          });
+          sheetsState.sheets.push(copy);
+          sheetsState.activeId = copy.id;
+        }
+        persistSheets();
+        renderAllSheetTiles();
+        if (ui.rolodexPanel) ui.rolodexPanel.hidden = true;
+        if (ui.rolodexToggleBtn) ui.rolodexToggleBtn.setAttribute('aria-expanded', 'false');
+      });
+
+      card.appendChild(title);
+      card.appendChild(meta);
+      card.appendChild(loadBtn);
+      ui.rolodexList.appendChild(card);
+    });
+  }
+
+  // ---- Tile 1: Bio ----
+  function renderBioTile() {
+    if (!ui.bioBody) return;
+    const sheet = getActiveSheet();
+    const b = sheet.bio;
+    ui.bioBody.innerHTML = '';
+
+    const wrap = document.createElement('div');
+    wrap.className = 'stack-md';
+
+    const makeTextField = (labelText, value, onInput, placeholder = '') => {
+      const field = document.createElement('label');
+      field.className = 'sheet-field';
+      const lbl = document.createElement('span');
+      lbl.className = 'sheet-field-label';
+      lbl.textContent = labelText;
+      const input = document.createElement('input');
+      input.type = 'text';
+      input.className = 'sheet-input';
+      input.value = value ?? '';
+      input.placeholder = placeholder;
+      input.addEventListener('input', () => {
+        onInput(input.value);
+        persistSheets();
+      });
+      field.appendChild(lbl);
+      field.appendChild(input);
+      return field;
+    };
+
+    const makePairField = (labelText, curVal, maxVal, onCur, onMax) => {
+      const field = document.createElement('div');
+      field.className = 'sheet-field';
+      const lbl = document.createElement('span');
+      lbl.className = 'sheet-field-label';
+      lbl.textContent = labelText;
+      const pair = document.createElement('div');
+      pair.className = 'sheet-pair';
+
+      const curIn = document.createElement('input');
+      curIn.type = 'number';
+      curIn.className = 'sheet-input';
+      curIn.value = String(curVal ?? 0);
+      curIn.setAttribute('aria-label', `${labelText} current`);
+      curIn.addEventListener('input', () => {
+        const n = Number.parseInt(curIn.value, 10);
+        if (!Number.isNaN(n)) {
+          onCur(n);
+          persistSheets();
+        }
+      });
+
+      const sep = document.createElement('span');
+      sep.className = 'sheet-pair-sep';
+      sep.textContent = '/';
+
+      const maxIn = document.createElement('input');
+      maxIn.type = 'number';
+      maxIn.className = 'sheet-input';
+      maxIn.value = String(maxVal ?? 0);
+      maxIn.setAttribute('aria-label', `${labelText} max`);
+      maxIn.addEventListener('input', () => {
+        const n = Number.parseInt(maxIn.value, 10);
+        if (!Number.isNaN(n)) {
+          onMax(n);
+          persistSheets();
+        }
+      });
+
+      pair.appendChild(curIn);
+      pair.appendChild(sep);
+      pair.appendChild(maxIn);
+      field.appendChild(lbl);
+      field.appendChild(pair);
+      return field;
+    };
+
+    // Row 1: Name, Race, Size
+    const row1 = document.createElement('div');
+    row1.className = 'sheet-grid-3';
+    row1.appendChild(
+      makeTextField('Name', b.name, (v) => {
+        b.name = v;
+        syncToolbarUI();
+      }, 'Character name')
+    );
+    row1.appendChild(makeTextField('Race', b.race, (v) => { b.race = v; }, 'e.g. Human'));
+    row1.appendChild(makeTextField('Size', b.size, (v) => { b.size = v; }, 'Medium'));
+
+    // Row 2: HP, Ki, Wounds
+    const row2 = document.createElement('div');
+    row2.className = 'sheet-grid-3';
+    row2.appendChild(makePairField('HP', b.hpCurrent, b.hpMax, (v) => { b.hpCurrent = v; }, (v) => { b.hpMax = v; }));
+    row2.appendChild(makePairField('Ki', b.kiCurrent, b.kiMax, (v) => { b.kiCurrent = v; }, (v) => { b.kiMax = v; }));
+    row2.appendChild(makeTextField('Wounds', b.wounds, (v) => { b.wounds = v; }, '0'));
+
+    // Row 3: Speed (Land, Water, Air)
+    const row3 = document.createElement('div');
+    row3.className = 'sheet-grid-3';
+    row3.appendChild(makeTextField('Speed (Land)', b.speedLand, (v) => { b.speedLand = v; }, '30'));
+    row3.appendChild(makeTextField('Speed (Water)', b.speedWater, (v) => { b.speedWater = v; }, '—'));
+    row3.appendChild(makeTextField('Speed (Air)', b.speedAir, (v) => { b.speedAir = v; }, '—'));
+
+    // Row 4: Mastery (Naebu + Oebu/Maebop)
+    const row4 = document.createElement('div');
+    row4.className = 'sheet-grid-2';
+    row4.appendChild(makeTextField('Mastery: Naebu Level', b.naebuLevel, (v) => { b.naebuLevel = v; }, '0'));
+
+    const oebuWrap = document.createElement('div');
+    oebuWrap.className = 'sheet-field';
+    const oebuLbl = document.createElement('span');
+    oebuLbl.className = 'sheet-field-label';
+    oebuLbl.textContent = 'Mastery: Oebu / Maebop';
+    const oebuPair = document.createElement('div');
+    oebuPair.className = 'sheet-grid-2';
+
+    const typeSel = document.createElement('select');
+    typeSel.className = 'sheet-select-sm';
+    ['Oebu', 'Maebop'].forEach((optVal) => {
+      const o = document.createElement('option');
+      o.value = optVal;
+      o.textContent = optVal;
+      if (b.oebuMaebopType === optVal) o.selected = true;
+      typeSel.appendChild(o);
+    });
+    typeSel.addEventListener('change', () => {
+      b.oebuMaebopType = typeSel.value;
+      persistSheets();
+    });
+
+    const lvlIn = document.createElement('input');
+    lvlIn.type = 'text';
+    lvlIn.className = 'sheet-input';
+    lvlIn.value = b.oebuMaebopLevel ?? '0';
+    lvlIn.placeholder = 'Level';
+    lvlIn.addEventListener('input', () => {
+      b.oebuMaebopLevel = lvlIn.value;
+      persistSheets();
+    });
+
+    oebuPair.appendChild(typeSel);
+    oebuPair.appendChild(lvlIn);
+    oebuWrap.appendChild(oebuLbl);
+    oebuWrap.appendChild(oebuPair);
+    row4.appendChild(oebuWrap);
+
+    // Row 5: Resistances / Immunities
+    const resField = document.createElement('label');
+    resField.className = 'sheet-field';
+    const resLbl = document.createElement('span');
+    resLbl.className = 'sheet-field-label';
+    resLbl.textContent = 'Resistances & Immunities';
+    const resArea = document.createElement('textarea');
+    resArea.className = 'sheet-textarea';
+    resArea.value = b.resistances ?? '';
+    resArea.placeholder = 'List damage resistances, immunities, or special defenses…';
+    resArea.addEventListener('input', () => {
+      b.resistances = resArea.value;
+      persistSheets();
+    });
+    resField.appendChild(resLbl);
+    resField.appendChild(resArea);
+
+    wrap.appendChild(row1);
+    wrap.appendChild(row2);
+    wrap.appendChild(row3);
+    wrap.appendChild(row4);
+    wrap.appendChild(resField);
+    ui.bioBody.appendChild(wrap);
+  }
+
+  // ---- Tile 2: Skills ----
+  function updateSubskillRollButtons() {
+    if (!ui.subskillsList) return;
+    const sheet = getActiveSheet();
+    ui.subskillsList.querySelectorAll('[data-roll-subskill]').forEach((btn) => {
+      const info = computeSubskillRoll(sheet, btn.dataset.rollSubskill, getDiceCount());
+      if (!info) return;
+      btn.textContent = `Roll ${fmtSigned(info.totalModifier)}`;
+      btn.title = `${info.label}: ${info.superskillLabel} (${fmtSigned(info.superskillMod)}) + Subskill (${fmtSigned(info.subskillMod)}) · ${EXPLODE_OPTION_LABELS[info.explodeMode]}`;
+    });
+  }
+
+  function renderSkillsTile() {
+    const sheet = getActiveSheet();
+    if (ui.superskillsBar) {
+      ui.superskillsBar.innerHTML = '';
+      SUPERSKILLS.forEach((sup) => {
+        const card = document.createElement('label');
+        card.className = 'superskill-card';
+
+        const lbl = document.createElement('span');
+        lbl.className = 'superskill-label';
+        lbl.textContent = sup.label;
+
+        const input = document.createElement('input');
+        input.type = 'number';
+        input.min = '-99';
+        input.max = '99';
+        input.className = 'superskill-input';
+        input.value = String(sheet.skills.superskills[sup.id] ?? 0);
+        input.setAttribute('aria-label', `${sup.label} superskill modifier`);
+        input.addEventListener('input', () => {
+          const parsed = Number.parseInt(input.value, 10);
+          if (!Number.isNaN(parsed)) {
+            sheet.skills.superskills[sup.id] = Math.min(99, Math.max(-99, parsed));
+            persistSheets();
+            updateSubskillRollButtons();
+          }
+        });
+
+        card.appendChild(lbl);
+        card.appendChild(input);
+        ui.superskillsBar.appendChild(card);
+      });
+    }
+
+    if (ui.subskillsList) {
+      ui.subskillsList.innerHTML = '';
+      sheet.skills.subskills.forEach((sub) => {
+        const row = document.createElement('div');
+        row.className = 'subskill-row';
+
+        // Renameable skill name
+        const nameIn = document.createElement('input');
+        nameIn.type = 'text';
+        nameIn.className = 'sheet-input';
+        nameIn.value = sub.name;
+        nameIn.placeholder = 'Skill name';
+        nameIn.setAttribute('aria-label', 'Subskill name');
+        nameIn.addEventListener('input', () => {
+          sub.name = nameIn.value;
+          persistSheets();
+          updateSubskillRollButtons();
+        });
+
+        // Linked Superskill selector
+        const superSel = document.createElement('select');
+        superSel.className = 'sheet-select-sm';
+        superSel.setAttribute('aria-label', 'Superskill');
+        SUPERSKILLS.forEach((sup) => {
+          const opt = document.createElement('option');
+          opt.value = sup.id;
+          opt.textContent = sup.label;
+          if (sub.superskill === sup.id) opt.selected = true;
+          superSel.appendChild(opt);
+        });
+        superSel.addEventListener('change', () => {
+          sub.superskill = superSel.value;
+          persistSheets();
+          updateSubskillRollButtons();
+        });
+
+        // Subskill Modifier
+        const modIn = document.createElement('input');
+        modIn.type = 'number';
+        modIn.min = '-99';
+        modIn.max = '99';
+        modIn.className = 'sheet-input subskill-mod-input';
+        modIn.value = String(sub.modifier ?? 0);
+        modIn.title = 'Subskill modifier';
+        modIn.setAttribute('aria-label', `${sub.name || 'Subskill'} modifier`);
+        modIn.addEventListener('input', () => {
+          const parsed = Number.parseInt(modIn.value, 10);
+          if (!Number.isNaN(parsed)) {
+            sub.modifier = Math.min(99, Math.max(-99, parsed));
+            persistSheets();
+            updateSubskillRollButtons();
+          }
+        });
+
+        // Exploding Dice Tier (Unmodified / Proficiency / Expertise / Mastery)
+        const tierSel = document.createElement('select');
+        tierSel.className = 'sheet-select-sm';
+        tierSel.setAttribute('aria-label', `${sub.name || 'Subskill'} exploding dice tier`);
+        Object.entries(EXPLODE_OPTION_LABELS).forEach(([val, text]) => {
+          const opt = document.createElement('option');
+          opt.value = val;
+          opt.textContent = text;
+          if (sub.explodeMode === val) opt.selected = true;
+          tierSel.appendChild(opt);
+        });
+        tierSel.addEventListener('change', () => {
+          sub.explodeMode = tierSel.value;
+          persistSheets();
+          updateSubskillRollButtons();
+        });
+
+        // Roll button
+        const rollBtn = document.createElement('button');
+        rollBtn.type = 'button';
+        rollBtn.className = 'btn-skill-roll';
+        rollBtn.dataset.rollSubskill = sub.id;
+        rollBtn.addEventListener('click', () => {
+          const payload = computeSubskillRoll(sheet, sub.id, getDiceCount());
+          if (payload && onRollSkill) {
+            onRollSkill(payload);
+          }
+        });
+
+        // Delete button
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = 'btn-row-del';
+        delBtn.textContent = '×';
+        delBtn.title = `Remove ${sub.name || 'skill'}`;
+        delBtn.setAttribute('aria-label', `Remove ${sub.name || 'skill'}`);
+        delBtn.addEventListener('click', () => {
+          sheet.skills.subskills = sheet.skills.subskills.filter((s) => s.id !== sub.id);
+          persistSheets();
+          renderSkillsTile();
+        });
+
+        row.appendChild(nameIn);
+        row.appendChild(superSel);
+        row.appendChild(modIn);
+        row.appendChild(tierSel);
+        row.appendChild(rollBtn);
+        row.appendChild(delBtn);
+        ui.subskillsList.appendChild(row);
+      });
+
+      updateSubskillRollButtons();
+    }
+  }
+
+  // ---- Tile 3: Powers ----
+  function renderPowersTile() {
+    if (!ui.powersBody) return;
+    const sheet = getActiveSheet();
+    ui.powersBody.innerHTML = '';
+
+    const list = document.createElement('div');
+    list.className = 'sheet-card-list';
+
+    sheet.powers.forEach((pwr) => {
+      const card = document.createElement('div');
+      card.className = 'sheet-item-card';
+
+      const top = document.createElement('div');
+      top.className = 'power-meta-grid';
+
+      const nameIn = document.createElement('input');
+      nameIn.type = 'text';
+      nameIn.className = 'sheet-input';
+      nameIn.value = pwr.name;
+      nameIn.placeholder = pwr.isPredefined ? 'Predefined Power Slot' : 'Custom Power Name';
+      nameIn.addEventListener('input', () => { pwr.name = nameIn.value; persistSheets(); });
+
+      const actIn = document.createElement('input');
+      actIn.type = 'text';
+      actIn.className = 'sheet-input';
+      actIn.value = pwr.actionCost;
+      actIn.placeholder = 'Action cost';
+      actIn.addEventListener('input', () => { pwr.actionCost = actIn.value; persistSheets(); });
+
+      const kiIn = document.createElement('input');
+      kiIn.type = 'text';
+      kiIn.className = 'sheet-input';
+      kiIn.value = pwr.kiCost;
+      kiIn.placeholder = 'Ki cost';
+      kiIn.addEventListener('input', () => { pwr.kiCost = kiIn.value; persistSheets(); });
+
+      const delBtn = document.createElement('button');
+      delBtn.type = 'button';
+      delBtn.className = 'btn-row-del';
+      delBtn.textContent = '×';
+      delBtn.title = 'Remove power';
+      delBtn.addEventListener('click', () => {
+        sheet.powers = sheet.powers.filter((p) => p.id !== pwr.id);
+        persistSheets();
+        renderPowersTile();
+      });
+
+      const desc = document.createElement('textarea');
+      desc.className = 'sheet-textarea';
+      desc.value = pwr.description;
+      desc.placeholder = 'Power description…';
+      desc.addEventListener('input', () => { pwr.description = desc.value; persistSheets(); });
+
+      top.appendChild(nameIn);
+      top.appendChild(actIn);
+      top.appendChild(kiIn);
+      top.appendChild(delBtn);
+      card.appendChild(top);
+      card.appendChild(desc);
+      list.appendChild(card);
+    });
+
+    ui.powersBody.appendChild(list);
+  }
+
+  // ---- Tile 4: Schools ----
+  function renderSchoolsTile() {
+    if (!ui.schoolsBody) return;
+    const sheet = getActiveSheet();
+    ui.schoolsBody.innerHTML = '';
+
+    const field = document.createElement('label');
+    field.className = 'sheet-field';
+    const lbl = document.createElement('span');
+    lbl.className = 'sheet-field-label';
+    lbl.textContent = 'Schools (Details Coming Soon)';
+    const area = document.createElement('textarea');
+    area.className = 'sheet-textarea';
+    area.style.minHeight = '104px';
+    area.value = sheet.schools.notes ?? '';
+    area.placeholder = 'Notes for your character’s Schools…';
+    area.addEventListener('input', () => {
+      sheet.schools.notes = area.value;
+      persistSheets();
+    });
+    field.appendChild(lbl);
+    field.appendChild(area);
+    ui.schoolsBody.appendChild(field);
+  }
+
+  // ---- Tile 5: Background, Race, Titles ----
+  function renderBackgroundTile() {
+    if (!ui.backgroundBody) return;
+    const sheet = getActiveSheet();
+    ui.backgroundBody.innerHTML = '';
+
+    const list = document.createElement('div');
+    list.className = 'sheet-card-list';
+
+    sheet.background.forEach((row) => {
+      const card = document.createElement('div');
+      card.className = 'sheet-item-card';
+
+      const top = document.createElement('div');
+      top.className = 'sheet-item-top';
+
+      const titleIn = document.createElement('input');
+      titleIn.type = 'text';
+      titleIn.className = 'sheet-input';
+      titleIn.value = row.title;
+      titleIn.placeholder = 'Title (e.g. Background, Race, Title)';
+      titleIn.addEventListener('input', () => { row.title = titleIn.value; persistSheets(); });
+
+      const delBtn = document.createElement('button');
+      delBtn.type = 'button';
+      delBtn.className = 'btn-row-del';
+      delBtn.textContent = '×';
+      delBtn.title = 'Remove row';
+      delBtn.addEventListener('click', () => {
+        sheet.background = sheet.background.filter((r) => r.id !== row.id);
+        persistSheets();
+        renderBackgroundTile();
+      });
+
+      const desc = document.createElement('textarea');
+      desc.className = 'sheet-textarea';
+      desc.value = row.description;
+      desc.placeholder = 'Description…';
+      desc.addEventListener('input', () => { row.description = desc.value; persistSheets(); });
+
+      top.appendChild(titleIn);
+      top.appendChild(delBtn);
+      card.appendChild(top);
+      card.appendChild(desc);
+      list.appendChild(card);
+    });
+
+    ui.backgroundBody.appendChild(list);
+  }
+
+  // ---- Tile 6: Reminders ----
+  function renderRemindersTile() {
+    if (!ui.remindersBody) return;
+    const sheet = getActiveSheet();
+    const r = sheet.reminders;
+    ui.remindersBody.innerHTML = '';
+
+    const wrap = document.createElement('div');
+    wrap.className = 'stack-md';
+
+    // Combat Die
+    const cdField = document.createElement('label');
+    cdField.className = 'sheet-field';
+    const cdLbl = document.createElement('span');
+    cdLbl.className = 'sheet-field-label';
+    cdLbl.textContent = 'Combat Die';
+    const cdIn = document.createElement('input');
+    cdIn.type = 'text';
+    cdIn.className = 'sheet-input';
+    cdIn.value = r.combatDie ?? '';
+    cdIn.placeholder = 'e.g. 1d6';
+    cdIn.addEventListener('input', () => { r.combatDie = cdIn.value; persistSheets(); });
+    cdField.appendChild(cdLbl);
+    cdField.appendChild(cdIn);
+
+    // Action Economy Tracker
+    const actRow = document.createElement('div');
+    actRow.className = 'action-tracker-row';
+    const actLbl = document.createElement('span');
+    actLbl.className = 'sheet-field-label';
+    actLbl.textContent = 'Actions';
+
+    const actCtrls = document.createElement('div');
+    actCtrls.className = 'action-tracker-controls';
+
+    const decBtn = document.createElement('button');
+    decBtn.type = 'button';
+    decBtn.className = 'btn-subtle btn-xs';
+    decBtn.textContent = '−';
+
+    const countPill = document.createElement('span');
+    countPill.className = 'action-count-pill';
+    const syncAct = () => {
+      countPill.textContent = `${r.actionsRemaining} / ${r.actionsMax}`;
+    };
+    syncAct();
+
+    const incBtn = document.createElement('button');
+    incBtn.type = 'button';
+    incBtn.className = 'btn-subtle btn-xs';
+    incBtn.textContent = '+';
+
+    const resetBtn = document.createElement('button');
+    resetBtn.type = 'button';
+    resetBtn.className = 'btn-subtle btn-xs';
+    resetBtn.textContent = 'Reset';
+
+    decBtn.addEventListener('click', () => {
+      r.actionsRemaining = Math.max(0, r.actionsRemaining - 1);
+      syncAct();
+      persistSheets();
+    });
+    incBtn.addEventListener('click', () => {
+      r.actionsRemaining = Math.min(20, r.actionsRemaining + 1);
+      syncAct();
+      persistSheets();
+    });
+    resetBtn.addEventListener('click', () => {
+      r.actionsRemaining = r.actionsMax;
+      syncAct();
+      persistSheets();
+    });
+
+    actCtrls.appendChild(decBtn);
+    actCtrls.appendChild(countPill);
+    actCtrls.appendChild(incBtn);
+    actCtrls.appendChild(resetBtn);
+    actRow.appendChild(actLbl);
+    actRow.appendChild(actCtrls);
+
+    // Hideable Cheatsheet
+    const csWrap = document.createElement('div');
+    csWrap.className = 'sheet-field';
+    const csBtn = document.createElement('button');
+    csBtn.type = 'button';
+    csBtn.className = 'btn-subtle btn-xs';
+    csBtn.style.alignSelf = 'flex-start';
+
+    const csArea = document.createElement('textarea');
+    csArea.className = 'sheet-textarea';
+    csArea.value = r.cheatsheetText ?? '';
+    csArea.placeholder = 'Quick rules reminders…';
+    csArea.addEventListener('input', () => { r.cheatsheetText = csArea.value; persistSheets(); });
+
+    const syncCs = () => {
+      csArea.hidden = !r.cheatsheetVisible;
+      csBtn.textContent = r.cheatsheetVisible ? 'Hide Cheatsheet' : 'Show Cheatsheet';
+    };
+    syncCs();
+    csBtn.addEventListener('click', () => {
+      r.cheatsheetVisible = !r.cheatsheetVisible;
+      syncCs();
+      persistSheets();
+    });
+
+    csWrap.appendChild(csBtn);
+    csWrap.appendChild(csArea);
+
+    wrap.appendChild(cdField);
+    wrap.appendChild(actRow);
+    wrap.appendChild(csWrap);
+    ui.remindersBody.appendChild(wrap);
+  }
+
+  function renderAllSheetTiles() {
+    syncToolbarUI();
+    renderBioTile();
+    renderSkillsTile();
+    renderPowersTile();
+    renderSchoolsTile();
+    renderBackgroundTile();
+    renderRemindersTile();
+  }
+
+  // ---- Toolbar & Add Button Events ----
+  if (ui.sheetSelect) {
+    ui.sheetSelect.addEventListener('change', () => {
+      sheetsState.activeId = ui.sheetSelect.value;
+      persistSheets();
+      renderAllSheetTiles();
+    });
+  }
+
+  if (ui.sheetNewBtn) {
+    ui.sheetNewBtn.addEventListener('click', () => {
+      const nextNum = sheetsState.sheets.length + 1;
+      const created = createDefaultCharacterSheet(`Character ${nextNum}`);
+      sheetsState.sheets.push(created);
+      sheetsState.activeId = created.id;
+      persistSheets();
+      renderAllSheetTiles();
+    });
+  }
+
+  if (ui.sheetVisibilityBtn) {
+    ui.sheetVisibilityBtn.addEventListener('click', async () => {
+      const active = getActiveSheet();
+      if (active.visibility === 'public') {
+        active.visibility = 'private';
+        active.publishedAt = null;
+        await rolodex.unpublishSheet(active.id, active.editKey);
+      } else {
+        active.visibility = 'public';
+      }
+      persistSheets();
+      syncToolbarUI();
+      await refreshRolodex();
+    });
+  }
+
+  if (ui.sheetPublishBtn) {
+    ui.sheetPublishBtn.addEventListener('click', async () => {
+      const active = getActiveSheet();
+      const published = await rolodex.publishSheet(active);
+      active.visibility = 'public';
+      active.publishedAt = published.publishedAt;
+      persistSheets();
+      syncToolbarUI();
+      await refreshRolodex();
+
+      const original = ui.sheetPublishBtn.textContent;
+      ui.sheetPublishBtn.textContent = 'Synced!';
+      setTimeout(() => {
+        if (ui.sheetPublishBtn) ui.sheetPublishBtn.textContent = original;
+      }, 1100);
+    });
+  }
+
+  if (ui.rolodexToggleBtn && ui.rolodexPanel) {
+    ui.rolodexToggleBtn.addEventListener('click', async () => {
+      const willOpen = ui.rolodexPanel.hidden;
+      ui.rolodexPanel.hidden = !willOpen;
+      ui.rolodexToggleBtn.setAttribute('aria-expanded', String(willOpen));
+      if (willOpen) await refreshRolodex();
+    });
+  }
+
+  if (ui.rolodexCloseBtn && ui.rolodexPanel) {
+    ui.rolodexCloseBtn.addEventListener('click', () => {
+      ui.rolodexPanel.hidden = true;
+      ui.rolodexToggleBtn?.setAttribute('aria-expanded', 'false');
+    });
+  }
+
+  if (ui.layoutLockBtn) {
+    ui.layoutLockBtn.addEventListener('click', () => {
+      tileLayout = { ...tileLayout, locked: !tileLayout.locked };
+      persistLayout();
+      board.applyLayout();
+      syncToolbarUI();
+    });
+  }
+
+  if (ui.tilesMenuBtn && ui.tilesMenu) {
+    ui.tilesMenuBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const willOpen = ui.tilesMenu.hidden;
+      ui.tilesMenu.hidden = !willOpen;
+      ui.tilesMenuBtn.setAttribute('aria-expanded', String(willOpen));
+    });
+    document.addEventListener('click', (e) => {
+      if (!ui.tilesMenu.hidden && ui.tilesMenuWrap && !ui.tilesMenuWrap.contains(e.target)) {
+        ui.tilesMenu.hidden = true;
+        ui.tilesMenuBtn.setAttribute('aria-expanded', 'false');
+      }
+    });
+  }
+
+  if (ui.layoutResetBtn) {
+    ui.layoutResetBtn.addEventListener('click', () => {
+      tileLayout = createDefaultTileLayout();
+      persistLayout();
+      board.applyLayout();
+      syncToolbarUI();
+    });
+  }
+
+  if (ui.addSubskillBtn) {
+    ui.addSubskillBtn.addEventListener('click', () => {
+      const sheet = getActiveSheet();
+      sheet.skills.subskills.push({
+        id: `sub-${Date.now().toString(36)}`,
+        name: 'New Skill',
+        superskill: 'physical',
+        modifier: 0,
+        explodeMode: 'off',
+        isDefault: false,
+      });
+      persistSheets();
+      renderSkillsTile();
+    });
+  }
+
+  if (ui.addPowerBtn) {
+    ui.addPowerBtn.addEventListener('click', () => {
+      const sheet = getActiveSheet();
+      sheet.powers.push({
+        id: `pwr-${Date.now().toString(36)}`,
+        name: '',
+        actionCost: '',
+        kiCost: '',
+        description: '',
+        isPredefined: false,
+      });
+      persistSheets();
+      renderPowersTile();
+    });
+  }
+
+  if (ui.addBgRowBtn) {
+    ui.addBgRowBtn.addEventListener('click', () => {
+      const sheet = getActiveSheet();
+      sheet.background.push({
+        id: `bg-${Date.now().toString(36)}`,
+        title: '',
+        description: '',
+      });
+      persistSheets();
+      renderBackgroundTile();
+    });
+  }
+
+  // Initial render
+  renderAllSheetTiles();
+  refreshRolodex();
+
+  return {
+    refreshSkills: updateSubskillRollButtons,
+  };
+}
+
+
 const MAX_HISTORY = 50;
 
 const PIP_LAYOUTS = {
@@ -3596,6 +5972,7 @@ const els = {
 
   rollButton: document.getElementById('roll-button'),
   addKiButton: document.getElementById('add-ki-button'),
+  rollerActiveSkill: document.getElementById('roller-active-skill'),
 
   resultNumber: document.getElementById('result-number'),
   resultUnit: document.getElementById('result-unit'),
@@ -5132,6 +7509,30 @@ initEmbedMode();
 syncControlsUI();
 renderRulesList();
 renderHistory();
+
+// Initialize 7-Tile Character Sheet & Snap-to-Grid Board
+initCharacterSheetWorkspace({
+  storage,
+  getDiceCount: () => state.diceCount,
+  onRollSkill: (payload) => {
+    state.evalMode = EVAL_MODES.SUM;
+    state.modifier = payload.totalModifier;
+    state.explodeMode = payload.explodeMode;
+    state.explodeEnabled = payload.explodeMode !== EXPLODE_MODES.OFF;
+    if (payload.explodeMode !== EXPLODE_MODES.OFF) {
+      lastExplodingMode = payload.explodeMode;
+    }
+    if (els.rollerActiveSkill) {
+      const modStr = payload.totalModifier >= 0 ? `+${payload.totalModifier}` : `${payload.totalModifier}`;
+      els.rollerActiveSkill.textContent = `${payload.label} (${modStr})`;
+      els.rollerActiveSkill.hidden = false;
+    }
+    saveState();
+    syncControlsUI();
+    renderRulesList();
+    performRoll();
+  },
+});
 
 })();
   </script>
