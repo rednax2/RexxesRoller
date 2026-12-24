@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>RexxesRoller — d6 TTRPG Dice Roller & Character Sheet</title>
+  <title>RexxesRoller v2.1 — d6 TTRPG Dice Roller & Character Sheet</title>
   <meta
     name="description"
     content="Modular d6 tabletop RPG dice roller with multi-mode evaluation, exploding dice variants, flat modifiers, roll history, and pluggable special number rules."
@@ -2126,86 +2126,176 @@ body.tint-special-faces .die-scene.is-exploded-trigger .die-face.is-landed .die-
   font-weight: 700;
 }
 
-/* Tile 2: Skills */
-.superskills-bar {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
-  margin-bottom: 12px;
-  padding-bottom: 10px;
-  border-bottom: 1px solid var(--border);
+.app-version {
+  display: inline-block;
+  vertical-align: middle;
+  margin-left: 6px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--ink-muted);
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
 }
 
-.superskill-card {
+/* Tile 2: Skills (Selectable Superskills + Subskills Tables) */
+.skills-selection-bar {
   display: flex;
-  flex-direction: column;
-  gap: 4px;
-  padding: 8px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 10px;
+  margin-bottom: 10px;
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
   background: var(--bg);
+  font-size: 0.76rem;
+  color: var(--ink-muted);
+  transition: border-color 0.14s ease, background 0.14s ease;
 }
 
-.superskill-label {
+.skills-selection-bar.is-ready {
+  border-color: var(--crimson);
+  background: var(--crimson-soft);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.skills-selection-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.skills-table {
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  margin-bottom: 10px;
+  background: var(--surface);
+}
+
+.skills-table:last-child {
+  margin-bottom: 0;
+}
+
+.skills-table-head {
+  display: grid;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px;
+  background: var(--sage-soft);
+  border-bottom: 1px solid var(--border-strong);
   font-size: 0.72rem;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.05em;
-  color: var(--ink-muted);
+  color: var(--ink);
 }
 
-.superskill-input {
+.skills-col-center {
+  text-align: center;
+}
+
+.skills-grid-super {
+  grid-template-columns: minmax(0, 1fr) 78px;
+}
+
+.skills-grid-sub {
+  grid-template-columns: minmax(110px, 1.5fr) minmax(96px, 0.95fr) 64px 26px;
+}
+
+.skills-table-body {
+  display: flex;
+  flex-direction: column;
+}
+
+.skill-select-row {
+  display: grid;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 8px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+  cursor: pointer;
+  transition: background 0.12s ease, box-shadow 0.12s ease;
+}
+
+.skill-select-row:last-child {
+  border-bottom: none;
+}
+
+.skill-select-row:hover {
+  background: var(--bg);
+}
+
+.skill-select-row.is-selected {
+  background: var(--crimson-soft);
+  box-shadow: inset 3px 0 0 var(--crimson);
+}
+
+.skill-name-cell {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+
+.skill-radio-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 1.5px solid var(--border-strong);
+  background: var(--control-bg);
+  flex-shrink: 0;
+  position: relative;
+  transition: border-color 0.12s ease, background 0.12s ease;
+}
+
+.skill-select-row.is-selected .skill-radio-dot {
+  border-color: var(--crimson);
+  background: var(--crimson);
+}
+
+.skill-select-row.is-selected .skill-radio-dot::after {
+  content: '';
+  position: absolute;
+  inset: 3px;
+  border-radius: 50%;
+  background: var(--crimson-on);
+}
+
+.superskill-name-text {
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.skill-mod-input {
   width: 100%;
-  padding: 4px 6px;
+  padding: 4px 4px;
   border: 1px solid var(--border-strong);
   border-radius: 6px;
   background: var(--control-bg);
   color: var(--ink);
   font-family: 'JetBrains Mono', ui-monospace, monospace;
-  font-size: 0.92rem;
+  font-size: 0.84rem;
   font-weight: 700;
   text-align: center;
 }
 
-.subskills-list {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
+.skill-mod-input:focus {
+  outline: none;
+  border-color: var(--crimson);
+  background: var(--control-focus-bg);
 }
 
-.subskill-row {
-  display: grid;
-  grid-template-columns: minmax(110px, 1.4fr) minmax(84px, 0.85fr) 58px minmax(92px, 0.95fr) auto auto;
-  align-items: center;
-  gap: 6px;
-  padding: 6px 8px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  background: var(--bg);
-}
-
-.subskill-mod-input {
-  text-align: center;
-  font-family: 'JetBrains Mono', ui-monospace, monospace;
-  font-weight: 700;
-  padding: 5px 4px;
-}
-
-.btn-skill-roll {
-  padding: 5px 9px;
-  border: none;
-  border-radius: 6px;
-  background: var(--crimson);
-  color: var(--crimson-on);
-  font-family: 'JetBrains Mono', ui-monospace, monospace;
-  font-size: 0.74rem;
-  font-weight: 700;
-  cursor: pointer;
-  white-space: nowrap;
-}
-
-.btn-skill-roll:hover {
-  background: var(--crimson-hover);
+.skill-name-input {
+  padding: 4px 7px;
+  font-weight: 600;
 }
 
 .btn-row-del {
@@ -2479,8 +2569,8 @@ body.tint-special-faces .die-scene.is-exploded-trigger .die-face.is-landed .die-
         </div>
 
         <div>
-          <h1 class="app-title">d6 Tabletop Roller</h1>
-          <p class="app-subtitle">Multi-mode d6 engine with exploding dice &amp; pluggable number rules</p>
+          <h1 class="app-title">d6 Tabletop Roller <span class="app-version" id="app-version">v2.0</span></h1>
+          <p class="app-subtitle">Multi-mode d6 engine with exploding dice &amp; character sheet tiles</p>
         </div>
       </div>
 
@@ -2710,8 +2800,28 @@ body.tint-special-faces .die-scene.is-exploded-trigger .die-face.is-landed .die-
           </div>
         </header>
         <div class="tile-body">
-          <div id="superskills-bar" class="superskills-bar"></div>
-          <div id="subskills-list" class="subskills-list"></div>
+          <div id="skills-selection-bar" class="skills-selection-bar">
+            <span id="skills-selection-text" class="skills-selection-text">Select 1 Superskill + 1 Subskill, then click Roll in the Dice Roller.</span>
+            <button type="button" id="skills-clear-selection-btn" class="btn-subtle btn-xs" hidden>Clear</button>
+          </div>
+
+          <div class="skills-table" aria-label="Superskills">
+            <div class="skills-table-head skills-grid-super">
+              <span>Superskills</span>
+              <span class="skills-col-center">Mod</span>
+            </div>
+            <div id="superskills-bar" class="skills-table-body"></div>
+          </div>
+
+          <div class="skills-table" aria-label="Subskills">
+            <div class="skills-table-head skills-grid-sub">
+              <span>Subskills</span>
+              <span>Prof</span>
+              <span class="skills-col-center">Mod</span>
+              <span class="sr-only">Remove</span>
+            </div>
+            <div id="subskills-list" class="skills-table-body"></div>
+          </div>
         </div>
         <div class="tile-resize-handle" data-tile-resize title="Drag to resize tile" aria-hidden="true"></div>
       </section>
@@ -4113,8 +4223,8 @@ function computeThemeCssVars(rawAppearance) {
  */
 
 const SUPERSKILLS = Object.freeze([
-  { id: 'mental', label: 'Mental' },
   { id: 'physical', label: 'Physical' },
+  { id: 'mental', label: 'Mental' },
   { id: 'spiritual', label: 'Spiritual' },
 ]);
 
@@ -4422,31 +4532,39 @@ function normalizeCharacterSheet(raw) {
 }
 
 /**
- * Computes the exact dice roll parameters for a Subskill:
+ * Computes the exact dice roll parameters for any selected Superskill + Subskill pair:
  * Total Modifier = Superskill Modifier + Subskill Modifier
  * Exploding Dice Mode = Subskill's exploding dice mode (Superskills have none).
  */
-function computeSubskillRoll(sheet, subskillId, diceCount = 3) {
+function computeSkillPairRoll(sheet, superskillId, subskillId, diceCount = 3) {
+  if (!superskillId || !subskillId) return null;
   const safeSheet = normalizeCharacterSheet(sheet);
+  const superMeta = SUPERSKILLS.find((s) => s.id === superskillId);
   const sub = safeSheet.skills.subskills.find((s) => s.id === subskillId);
-  if (!sub) return null;
+  if (!superMeta || !sub) return null;
 
-  const superskillMod = safeSheet.skills.superskills[sub.superskill] ?? 0;
+  const superskillMod = safeSheet.skills.superskills[superMeta.id] ?? 0;
   const subskillMod = sub.modifier ?? 0;
   const totalModifier = superskillMod + subskillMod;
-  const superMeta = SUPERSKILLS.find((s) => s.id === sub.superskill);
 
   return {
     subskillId: sub.id,
     label: sub.name || 'Unnamed Skill',
-    superskill: sub.superskill,
-    superskillLabel: superMeta ? superMeta.label : sub.superskill,
+    superskill: superMeta.id,
+    superskillLabel: superMeta.label,
     superskillMod,
     subskillMod,
     totalModifier,
     explodeMode: sub.explodeMode,
     diceCount: clampInt(diceCount, 1, 100, 3),
   };
+}
+
+function computeSubskillRoll(sheet, subskillId, diceCount = 3) {
+  const safeSheet = normalizeCharacterSheet(sheet);
+  const sub = safeSheet.skills.subskills.find((s) => s.id === subskillId);
+  if (!sub) return null;
+  return computeSkillPairRoll(safeSheet, sub.superskill, sub.id, diceCount);
 }
 
 /**
@@ -4715,7 +4833,7 @@ function fmtSigned(n) {
   return num >= 0 ? `+${num}` : `${num}`;
 }
 
-function initCharacterSheetWorkspace({ storage, getDiceCount, onRollSkill }) {
+function initCharacterSheetWorkspace({ storage, getDiceCount, onSelectSkillPair }) {
   const rolodex = createLocalRolodexAdapter(storage);
 
   // Load or initialize character sheets
@@ -4733,6 +4851,8 @@ function initCharacterSheetWorkspace({ storage, getDiceCount, onRollSkill }) {
   let sheetsState = loadInitialSheets();
   let tileLayout = normalizeTileLayout(storage.loadTileLayout());
   let rolodexEntries = [];
+  let selectedSuperskillId = null;
+  let selectedSubskillId = null;
 
   const getActiveSheet = () =>
     sheetsState.sheets.find((s) => s.id === sheetsState.activeId) || sheetsState.sheets[0];
@@ -4766,6 +4886,9 @@ function initCharacterSheetWorkspace({ storage, getDiceCount, onRollSkill }) {
     tilesMenu: document.getElementById('tiles-menu'),
     layoutResetBtn: document.getElementById('layout-reset-btn'),
 
+    skillsSelectionBar: document.getElementById('skills-selection-bar'),
+    skillsSelectionText: document.getElementById('skills-selection-text'),
+    skillsClearSelectionBtn: document.getElementById('skills-clear-selection-btn'),
     superskillsBar: document.getElementById('superskills-bar'),
     subskillsList: document.getElementById('subskills-list'),
     addSubskillBtn: document.getElementById('add-subskill-btn'),
@@ -5075,49 +5198,109 @@ function initCharacterSheetWorkspace({ storage, getDiceCount, onRollSkill }) {
     ui.bioBody.appendChild(wrap);
   }
 
-  // ---- Tile 2: Skills ----
-  function updateSubskillRollButtons() {
-    if (!ui.subskillsList) return;
+  // ---- Tile 2: Skills (Selectable Superskill + Subskill -> Loads into Dice Roller) ----
+  function syncSkillSelection() {
     const sheet = getActiveSheet();
-    ui.subskillsList.querySelectorAll('[data-roll-subskill]').forEach((btn) => {
-      const info = computeSubskillRoll(sheet, btn.dataset.rollSubskill, getDiceCount());
-      if (!info) return;
-      btn.textContent = `Roll ${fmtSigned(info.totalModifier)}`;
-      btn.title = `${info.label}: ${info.superskillLabel} (${fmtSigned(info.superskillMod)}) + Subskill (${fmtSigned(info.subskillMod)}) · ${EXPLODE_OPTION_LABELS[info.explodeMode]}`;
-    });
+    if (selectedSubskillId && !sheet.skills.subskills.some((s) => s.id === selectedSubskillId)) {
+      selectedSubskillId = null;
+    }
+
+    if (ui.superskillsBar) {
+      ui.superskillsBar.querySelectorAll('[data-superskill-row]').forEach((row) => {
+        const active = row.dataset.superskillRow === selectedSuperskillId;
+        row.classList.toggle('is-selected', active);
+        row.setAttribute('aria-selected', String(active));
+      });
+    }
+
+    if (ui.subskillsList) {
+      ui.subskillsList.querySelectorAll('[data-subskill-row]').forEach((row) => {
+        const active = row.dataset.subskillRow === selectedSubskillId;
+        row.classList.toggle('is-selected', active);
+        row.setAttribute('aria-selected', String(active));
+      });
+    }
+
+    const pair = computeSkillPairRoll(sheet, selectedSuperskillId, selectedSubskillId, getDiceCount());
+    const hasAny = Boolean(selectedSuperskillId || selectedSubskillId);
+
+    if (ui.skillsClearSelectionBtn) {
+      ui.skillsClearSelectionBtn.hidden = !hasAny;
+    }
+
+    if (ui.skillsSelectionBar && ui.skillsSelectionText) {
+      ui.skillsSelectionBar.classList.toggle('is-ready', Boolean(pair));
+      if (pair) {
+        const tierLabel = EXPLODE_OPTION_LABELS[pair.explodeMode] || pair.explodeMode;
+        ui.skillsSelectionText.textContent =
+          `${pair.superskillLabel} (${fmtSigned(pair.superskillMod)}) + ${pair.label} (${fmtSigned(pair.subskillMod)}) = ${fmtSigned(pair.totalModifier)} · ${tierLabel} — Ready in Dice Roller`;
+      } else if (selectedSuperskillId) {
+        const sup = SUPERSKILLS.find((s) => s.id === selectedSuperskillId);
+        ui.skillsSelectionText.textContent = `${sup?.label || selectedSuperskillId} selected — now select a Subskill.`;
+      } else if (selectedSubskillId) {
+        const sub = sheet.skills.subskills.find((s) => s.id === selectedSubskillId);
+        ui.skillsSelectionText.textContent = `${sub?.name || 'Subskill'} selected — now select a Superskill.`;
+      } else {
+        ui.skillsSelectionText.textContent = 'Select 1 Superskill + 1 Subskill, then click Roll in the Dice Roller.';
+      }
+    }
+
+    if (onSelectSkillPair) {
+      onSelectSkillPair(pair);
+    }
   }
 
   function renderSkillsTile() {
     const sheet = getActiveSheet();
+
     if (ui.superskillsBar) {
       ui.superskillsBar.innerHTML = '';
       SUPERSKILLS.forEach((sup) => {
-        const card = document.createElement('label');
-        card.className = 'superskill-card';
+        const row = document.createElement('div');
+        row.className = 'skill-select-row skills-grid-super';
+        row.dataset.superskillRow = sup.id;
+        row.setAttribute('role', 'option');
+        row.setAttribute('aria-selected', String(selectedSuperskillId === sup.id));
+
+        const nameCell = document.createElement('div');
+        nameCell.className = 'skill-name-cell';
+
+        const dot = document.createElement('span');
+        dot.className = 'skill-radio-dot';
+        dot.setAttribute('aria-hidden', 'true');
 
         const lbl = document.createElement('span');
-        lbl.className = 'superskill-label';
+        lbl.className = 'superskill-name-text';
         lbl.textContent = sup.label;
 
-        const input = document.createElement('input');
-        input.type = 'number';
-        input.min = '-99';
-        input.max = '99';
-        input.className = 'superskill-input';
-        input.value = String(sheet.skills.superskills[sup.id] ?? 0);
-        input.setAttribute('aria-label', `${sup.label} superskill modifier`);
-        input.addEventListener('input', () => {
-          const parsed = Number.parseInt(input.value, 10);
+        nameCell.appendChild(dot);
+        nameCell.appendChild(lbl);
+
+        const modIn = document.createElement('input');
+        modIn.type = 'number';
+        modIn.min = '-99';
+        modIn.max = '99';
+        modIn.className = 'skill-mod-input';
+        modIn.value = String(sheet.skills.superskills[sup.id] ?? 0);
+        modIn.setAttribute('aria-label', `${sup.label} modifier`);
+        modIn.addEventListener('click', (e) => e.stopPropagation());
+        modIn.addEventListener('input', () => {
+          const parsed = Number.parseInt(modIn.value, 10);
           if (!Number.isNaN(parsed)) {
             sheet.skills.superskills[sup.id] = Math.min(99, Math.max(-99, parsed));
             persistSheets();
-            updateSubskillRollButtons();
+            if (selectedSuperskillId === sup.id) syncSkillSelection();
           }
         });
 
-        card.appendChild(lbl);
-        card.appendChild(input);
-        ui.superskillsBar.appendChild(card);
+        row.addEventListener('click', () => {
+          selectedSuperskillId = selectedSuperskillId === sup.id ? null : sup.id;
+          syncSkillSelection();
+        });
+
+        row.appendChild(nameCell);
+        row.appendChild(modIn);
+        ui.superskillsBar.appendChild(row);
       });
     }
 
@@ -5125,60 +5308,40 @@ function initCharacterSheetWorkspace({ storage, getDiceCount, onRollSkill }) {
       ui.subskillsList.innerHTML = '';
       sheet.skills.subskills.forEach((sub) => {
         const row = document.createElement('div');
-        row.className = 'subskill-row';
+        row.className = 'skill-select-row skills-grid-sub';
+        row.dataset.subskillRow = sub.id;
+        row.setAttribute('role', 'option');
+        row.setAttribute('aria-selected', String(selectedSubskillId === sub.id));
 
-        // Renameable skill name
+        // Selector dot + Renameable skill name
+        const nameCell = document.createElement('div');
+        nameCell.className = 'skill-name-cell';
+
+        const dot = document.createElement('span');
+        dot.className = 'skill-radio-dot';
+        dot.setAttribute('aria-hidden', 'true');
+
         const nameIn = document.createElement('input');
         nameIn.type = 'text';
-        nameIn.className = 'sheet-input';
+        nameIn.className = 'sheet-input skill-name-input';
         nameIn.value = sub.name;
         nameIn.placeholder = 'Skill name';
         nameIn.setAttribute('aria-label', 'Subskill name');
+        nameIn.addEventListener('click', (e) => e.stopPropagation());
         nameIn.addEventListener('input', () => {
           sub.name = nameIn.value;
           persistSheets();
-          updateSubskillRollButtons();
+          if (selectedSubskillId === sub.id) syncSkillSelection();
         });
 
-        // Linked Superskill selector
-        const superSel = document.createElement('select');
-        superSel.className = 'sheet-select-sm';
-        superSel.setAttribute('aria-label', 'Superskill');
-        SUPERSKILLS.forEach((sup) => {
-          const opt = document.createElement('option');
-          opt.value = sup.id;
-          opt.textContent = sup.label;
-          if (sub.superskill === sup.id) opt.selected = true;
-          superSel.appendChild(opt);
-        });
-        superSel.addEventListener('change', () => {
-          sub.superskill = superSel.value;
-          persistSheets();
-          updateSubskillRollButtons();
-        });
+        nameCell.appendChild(dot);
+        nameCell.appendChild(nameIn);
 
-        // Subskill Modifier
-        const modIn = document.createElement('input');
-        modIn.type = 'number';
-        modIn.min = '-99';
-        modIn.max = '99';
-        modIn.className = 'sheet-input subskill-mod-input';
-        modIn.value = String(sub.modifier ?? 0);
-        modIn.title = 'Subskill modifier';
-        modIn.setAttribute('aria-label', `${sub.name || 'Subskill'} modifier`);
-        modIn.addEventListener('input', () => {
-          const parsed = Number.parseInt(modIn.value, 10);
-          if (!Number.isNaN(parsed)) {
-            sub.modifier = Math.min(99, Math.max(-99, parsed));
-            persistSheets();
-            updateSubskillRollButtons();
-          }
-        });
-
-        // Exploding Dice Tier (Unmodified / Proficiency / Expertise / Mastery)
+        // Prof / Exploding Dice Tier (Unmodified / Proficiency / Expertise / Mastery)
         const tierSel = document.createElement('select');
         tierSel.className = 'sheet-select-sm';
-        tierSel.setAttribute('aria-label', `${sub.name || 'Subskill'} exploding dice tier`);
+        tierSel.setAttribute('aria-label', `${sub.name || 'Subskill'} proficiency tier`);
+        tierSel.addEventListener('click', (e) => e.stopPropagation());
         Object.entries(EXPLODE_OPTION_LABELS).forEach(([val, text]) => {
           const opt = document.createElement('option');
           opt.value = val;
@@ -5189,18 +5352,25 @@ function initCharacterSheetWorkspace({ storage, getDiceCount, onRollSkill }) {
         tierSel.addEventListener('change', () => {
           sub.explodeMode = tierSel.value;
           persistSheets();
-          updateSubskillRollButtons();
+          if (selectedSubskillId === sub.id) syncSkillSelection();
         });
 
-        // Roll button
-        const rollBtn = document.createElement('button');
-        rollBtn.type = 'button';
-        rollBtn.className = 'btn-skill-roll';
-        rollBtn.dataset.rollSubskill = sub.id;
-        rollBtn.addEventListener('click', () => {
-          const payload = computeSubskillRoll(sheet, sub.id, getDiceCount());
-          if (payload && onRollSkill) {
-            onRollSkill(payload);
+        // Subskill Modifier
+        const modIn = document.createElement('input');
+        modIn.type = 'number';
+        modIn.min = '-99';
+        modIn.max = '99';
+        modIn.className = 'skill-mod-input';
+        modIn.value = String(sub.modifier ?? 0);
+        modIn.title = 'Subskill modifier';
+        modIn.setAttribute('aria-label', `${sub.name || 'Subskill'} modifier`);
+        modIn.addEventListener('click', (e) => e.stopPropagation());
+        modIn.addEventListener('input', () => {
+          const parsed = Number.parseInt(modIn.value, 10);
+          if (!Number.isNaN(parsed)) {
+            sub.modifier = Math.min(99, Math.max(-99, parsed));
+            persistSheets();
+            if (selectedSubskillId === sub.id) syncSkillSelection();
           }
         });
 
@@ -5211,23 +5381,28 @@ function initCharacterSheetWorkspace({ storage, getDiceCount, onRollSkill }) {
         delBtn.textContent = '×';
         delBtn.title = `Remove ${sub.name || 'skill'}`;
         delBtn.setAttribute('aria-label', `Remove ${sub.name || 'skill'}`);
-        delBtn.addEventListener('click', () => {
+        delBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
           sheet.skills.subskills = sheet.skills.subskills.filter((s) => s.id !== sub.id);
+          if (selectedSubskillId === sub.id) selectedSubskillId = null;
           persistSheets();
           renderSkillsTile();
         });
 
-        row.appendChild(nameIn);
-        row.appendChild(superSel);
-        row.appendChild(modIn);
+        row.addEventListener('click', () => {
+          selectedSubskillId = selectedSubskillId === sub.id ? null : sub.id;
+          syncSkillSelection();
+        });
+
+        row.appendChild(nameCell);
         row.appendChild(tierSel);
-        row.appendChild(rollBtn);
+        row.appendChild(modIn);
         row.appendChild(delBtn);
         ui.subskillsList.appendChild(row);
       });
-
-      updateSubskillRollButtons();
     }
+
+    syncSkillSelection();
   }
 
   // ---- Tile 3: Powers ----
@@ -5598,6 +5773,14 @@ function initCharacterSheetWorkspace({ storage, getDiceCount, onRollSkill }) {
     });
   }
 
+  if (ui.skillsClearSelectionBtn) {
+    ui.skillsClearSelectionBtn.addEventListener('click', () => {
+      selectedSuperskillId = null;
+      selectedSubskillId = null;
+      syncSkillSelection();
+    });
+  }
+
   if (ui.addSubskillBtn) {
     ui.addSubskillBtn.addEventListener('click', () => {
       const sheet = getActiveSheet();
@@ -5648,7 +5831,7 @@ function initCharacterSheetWorkspace({ storage, getDiceCount, onRollSkill }) {
   refreshRolodex();
 
   return {
-    refreshSkills: updateSubskillRollButtons,
+    refreshSkills: syncSkillSelection,
   };
 }
 
@@ -7514,7 +7697,15 @@ renderHistory();
 initCharacterSheetWorkspace({
   storage,
   getDiceCount: () => state.diceCount,
-  onRollSkill: (payload) => {
+  onSelectSkillPair: (payload) => {
+    if (!payload) {
+      if (els.rollerActiveSkill) {
+        els.rollerActiveSkill.textContent = '';
+        els.rollerActiveSkill.hidden = true;
+      }
+      return;
+    }
+
     state.evalMode = EVAL_MODES.SUM;
     state.modifier = payload.totalModifier;
     state.explodeMode = payload.explodeMode;
@@ -7524,13 +7715,12 @@ initCharacterSheetWorkspace({
     }
     if (els.rollerActiveSkill) {
       const modStr = payload.totalModifier >= 0 ? `+${payload.totalModifier}` : `${payload.totalModifier}`;
-      els.rollerActiveSkill.textContent = `${payload.label} (${modStr})`;
+      els.rollerActiveSkill.textContent = `${payload.superskillLabel} + ${payload.label} (${modStr})`;
       els.rollerActiveSkill.hidden = false;
     }
     saveState();
     syncControlsUI();
     renderRulesList();
-    performRoll();
   },
 });
 
