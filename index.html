@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>RexxesRoller v2.1 — d6 TTRPG Dice Roller & Character Sheet</title>
+  <title>RexxesRoller v2.2 — d6 TTRPG Dice Roller & Character Sheet</title>
   <meta
     name="description"
     content="Modular d6 tabletop RPG dice roller with multi-mode evaluation, exploding dice variants, flat modifiers, roll history, and pluggable special number rules."
@@ -2749,6 +2749,204 @@ body.tint-special-faces .die-scene.is-exploded-trigger .die-face.is-landed .die-
   }
 }
 
+/* Tile 5: Background, Race & Titles Subtiles + Stat Mods + Title Powers */
+#bg-edit-toggle-btn[aria-pressed='true'] {
+  background: var(--crimson);
+  border-color: var(--crimson);
+  color: var(--crimson-on);
+}
+
+.bg-core-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+@media (max-width: 780px) {
+  .bg-core-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.bg-subtile-card {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--bg);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.bg-subtile-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 10px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+
+.bg-subtile-card.is-collapsed .bg-subtile-header {
+  border-bottom-color: transparent;
+}
+
+.bg-subtile-header-left {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+
+.bg-badge {
+  padding: 2px 7px;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg);
+  font-size: 0.65rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  flex-shrink: 0;
+}
+
+.bg-badge.is-bg {
+  color: var(--crimson);
+  border-color: var(--explosion-border);
+}
+
+.bg-badge.is-race {
+  color: var(--sage);
+  border-color: var(--sage-border);
+}
+
+.bg-badge.is-title {
+  color: var(--ochre-text);
+  border-color: var(--ochre-border);
+}
+
+.bg-subtile-name {
+  margin: 0;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.bg-subtile-body {
+  padding: 9px 11px;
+  font-size: 0.78rem;
+  line-height: 1.48;
+  color: var(--ink);
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.bg-subtile-edit {
+  padding: 10px 11px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.bg-pills-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.bg-mod-pill {
+  padding: 2px 7px;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 0.69rem;
+  font-weight: 700;
+}
+
+.bg-mod-pill.is-pos {
+  color: var(--sage);
+  border-color: var(--sage-border);
+}
+
+.bg-mod-pill.is-neg {
+  color: var(--crimson);
+  border-color: var(--explosion-border);
+}
+
+.bg-power-pill {
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--ochre-border);
+  background: var(--ochre-soft);
+  color: var(--ochre-text);
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+
+.bg-subbox {
+  padding: 8px 9px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.bg-mod-edit-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 58px 24px;
+  gap: 5px;
+  align-items: center;
+}
+
+.bg-empty-box {
+  padding: 12px;
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-sm);
+  text-align: center;
+  font-size: 0.76rem;
+  color: var(--ink-subtle);
+}
+
+/* Trait Bonus Indicator in Tile 2: Skills */
+.skill-trait-bonus {
+  display: inline-block;
+  margin-left: 4px;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 0.69rem;
+  font-weight: 700;
+  color: var(--sage);
+}
+
+.skill-trait-bonus.is-neg {
+  color: var(--crimson);
+}
+
+/* Title-Granted Power Card in Tile 3: Powers */
+.power-from-title-card {
+  border-color: var(--ochre-border);
+  background: var(--ochre-soft);
+}
+
+.power-source-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 7px;
+  border-radius: 999px;
+  border: 1px solid var(--ochre-border);
+  background: var(--surface);
+  color: var(--ochre-text);
+  font-size: 0.67rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
   </style>
 </head>
 <body>
@@ -2918,7 +3116,7 @@ body.tint-special-faces .die-scene.is-exploded-trigger .die-face.is-landed .die-
         </div>
 
         <div>
-          <h1 class="app-title">d6 Tabletop Roller <span class="app-version" id="app-version">v2.1</span></h1>
+          <h1 class="app-title">d6 Tabletop Roller <span class="app-version" id="app-version">v2.2</span></h1>
           <p class="app-subtitle">Multi-mode d6 engine with exploding dice &amp; character sheet tiles</p>
         </div>
       </div>
@@ -3230,7 +3428,8 @@ body.tint-special-faces .die-scene.is-exploded-trigger .die-face.is-landed .die-
             <h2 class="tile-title">Background, Race &amp; Titles</h2>
           </div>
           <div class="tile-header-actions">
-            <button type="button" id="add-bg-row-btn" class="btn-subtle btn-xs">+ Add Row</button>
+            <button type="button" id="add-bg-row-btn" class="btn-subtle btn-xs">+ Add Title</button>
+            <button type="button" id="bg-edit-toggle-btn" class="btn-subtle btn-xs" aria-pressed="false">Edit</button>
             <button type="button" class="tile-icon-btn" data-tile-collapse aria-expanded="true" title="Collapse tile">−</button>
           </div>
         </header>
@@ -4799,11 +4998,11 @@ function createDefaultCharacterSheet(name = 'New Character') {
       notes: '',
     },
 
-    background: [
-      { id: 'bg-1', title: 'Background', description: '' },
-      { id: 'bg-2', title: 'Race', description: '' },
-      { id: 'bg-3', title: 'Titles', description: '' },
-    ],
+    background: {
+      background: { title: '', description: '', collapsed: false, statMods: [] },
+      race: { title: '', description: '', collapsed: false, statMods: [] },
+      titles: [],
+    },
 
     reminders: {
       combatDie: '1d6',
@@ -4947,13 +5146,7 @@ function normalizeCharacterSheet(raw) {
       notes: raw.schools && typeof raw.schools.notes === 'string' ? raw.schools.notes.slice(0, 1200) : '',
     },
 
-    background: Array.isArray(raw.background)
-      ? raw.background.filter(Boolean).map((row, i) => ({
-          id: typeof row.id === 'string' && row.id.trim() ? row.id.trim() : `bg-${i + 1}`,
-          title: typeof row.title === 'string' ? row.title.slice(0, 60) : '',
-          description: typeof row.description === 'string' ? row.description.slice(0, 800) : '',
-        }))
-      : base.background,
+    background: normalizeBackgroundSection(raw.background, rawBio.race),
 
     reminders: {
       combatDie: typeof rawRem.combatDie === 'string' ? rawRem.combatDie.slice(0, 32) : base.reminders.combatDie,
@@ -4967,44 +5160,204 @@ function normalizeCharacterSheet(raw) {
   };
 }
 
+function normalizeStatMods(rawMods) {
+  if (!Array.isArray(rawMods)) return [];
+  return rawMods
+    .filter((m) => m && typeof m === 'object' && typeof m.target === 'string' && m.target.trim())
+    .map((m, i) => ({
+      id: typeof m.id === 'string' && m.id.trim() ? m.id.trim() : `sm-${i + 1}`,
+      target: m.target.trim().slice(0, 64),
+      value: clampInt(m.value, -99, 99, 0),
+    }));
+}
+
+function normalizeGrantedPowers(rawPowers) {
+  if (!Array.isArray(rawPowers)) return [];
+  return rawPowers
+    .filter((p) => p && typeof p === 'object')
+    .map((p, i) => ({
+      id: typeof p.id === 'string' && p.id.trim() ? p.id.trim() : `tp-${i + 1}`,
+      name: typeof p.name === 'string' ? p.name.slice(0, 60) : '',
+      actionCost: typeof p.actionCost === 'string' ? p.actionCost.slice(0, 32) : '',
+      kiCost: typeof p.kiCost === 'string' ? p.kiCost.slice(0, 24) : '',
+      description: typeof p.description === 'string' ? p.description.slice(0, 600) : '',
+    }));
+}
+
+function normalizeBackgroundSection(rawBg, bioRace = '') {
+  const safeBioRace = typeof bioRace === 'string' ? bioRace.slice(0, 60) : '';
+  const empty = {
+    background: { title: '', description: '', collapsed: false, statMods: [] },
+    race: { title: safeBioRace, description: '', collapsed: false, statMods: [] },
+    titles: [],
+  };
+
+  if (!rawBg) return empty;
+
+  // Migrate legacy array format [ { title: 'Background', description }, { title: 'Race', ... }, ... ]
+  if (Array.isArray(rawBg)) {
+    const out = {
+      background: { ...empty.background },
+      race: { ...empty.race },
+      titles: [],
+    };
+    rawBg.filter(Boolean).forEach((row, i) => {
+      const t = typeof row.title === 'string' ? row.title.trim() : '';
+      const d = typeof row.description === 'string' ? row.description.slice(0, 800) : '';
+      if (t.toLowerCase() === 'background' && !out.background.description) {
+        out.background.description = d;
+      } else if (t.toLowerCase() === 'race' && !out.race.description) {
+        out.race.description = d;
+      } else if (t.toLowerCase() === 'titles' && !d) {
+        // Ignore empty placeholder starter row
+      } else if (t || d) {
+        out.titles.push({
+          id: typeof row.id === 'string' && row.id.trim() ? row.id.trim() : `title-${i + 1}`,
+          title: t.slice(0, 60),
+          description: d,
+          collapsed: false,
+          statMods: [],
+          grantedPowers: [],
+        });
+      }
+    });
+    return out;
+  }
+
+  if (typeof rawBg !== 'object') return empty;
+
+  const bgSrc = rawBg.background && typeof rawBg.background === 'object' ? rawBg.background : {};
+  const raceSrc = rawBg.race && typeof rawBg.race === 'object' ? rawBg.race : {};
+  const raceTitle = typeof raceSrc.title === 'string' && raceSrc.title.trim()
+    ? raceSrc.title.slice(0, 60)
+    : safeBioRace;
+
+  return {
+    background: {
+      title: typeof bgSrc.title === 'string' ? bgSrc.title.slice(0, 60) : '',
+      description: typeof bgSrc.description === 'string' ? bgSrc.description.slice(0, 800) : '',
+      collapsed: Boolean(bgSrc.collapsed),
+      statMods: normalizeStatMods(bgSrc.statMods),
+    },
+    race: {
+      title: raceTitle,
+      description: typeof raceSrc.description === 'string' ? raceSrc.description.slice(0, 800) : '',
+      collapsed: Boolean(raceSrc.collapsed),
+      statMods: normalizeStatMods(raceSrc.statMods),
+    },
+    titles: Array.isArray(rawBg.titles)
+      ? rawBg.titles.filter(Boolean).map((t, i) => ({
+          id: typeof t.id === 'string' && t.id.trim() ? t.id.trim() : `title-${i + 1}`,
+          title: typeof t.title === 'string' ? t.title.slice(0, 60) : '',
+          description: typeof t.description === 'string' ? t.description.slice(0, 800) : '',
+          collapsed: Boolean(t.collapsed),
+          statMods: normalizeStatMods(t.statMods),
+          grantedPowers: normalizeGrantedPowers(t.grantedPowers),
+        }))
+      : [],
+  };
+}
+
 /**
- * Computes default and effective Bio stats:
- * - Max HP default = 3 * Naebu Level + Health Substat Modifier + 4
- * - Max Ki default = (Mabeop/Oebu Level)^2 + (Naebu Level)^2 + 4
- * - Swim Speed default = floor(Land Speed / 2)
- * - Air Speed default = 0
+ * Aggregates all stat modifications from Background, Race, and Titles.
+ */
+function computeSheetStatBonuses(sheet) {
+  const safe = normalizeCharacterSheet(sheet);
+  const bg = safe.background;
+  const totals = {};
+  const sources = {};
+
+  const collect = (mods, sourceLabel) => {
+    (mods || []).forEach((m) => {
+      const val = Number(m.value) || 0;
+      if (!m.target || val === 0) return;
+      totals[m.target] = (totals[m.target] || 0) + val;
+      if (!sources[m.target]) sources[m.target] = [];
+      const sign = val >= 0 ? `+${val}` : `${val}`;
+      sources[m.target].push(`${sourceLabel} (${sign})`);
+    });
+  };
+
+  collect(bg.background.statMods, bg.background.title || 'Background');
+  collect(bg.race.statMods, bg.race.title || 'Race');
+  bg.titles.forEach((t) => collect(t.statMods, t.title || 'Title'));
+
+  return { totals, sources };
+}
+
+/**
+ * Collects all powers granted by Titles so Tile 3 (Powers) displays them live.
+ */
+function getTitleGrantedPowers(sheet) {
+  const safe = normalizeCharacterSheet(sheet);
+  const list = [];
+  (safe.background.titles || []).forEach((t) => {
+    (t.grantedPowers || []).forEach((p) => {
+      list.push({
+        ...p,
+        sourceTitleId: t.id,
+        sourceTitle: t.title || 'Untitled Title',
+      });
+    });
+  });
+  return list;
+}
+
+/**
+ * Computes default and effective Bio stats (including Background/Race/Title stat mods):
+ * - Max HP default = 3 * Naebu Level + Health Substat Modifier + 4 + bio:maxHp bonus
+ * - Max Ki default = (Mabeop/Oebu Level)^2 + (Naebu Level)^2 + 4 + bio:maxKi bonus
+ * - Land Speed = base speedLand + bio:speedLand bonus
+ * - Swim Speed default = floor(effective Land Speed / 2) + bio:speedSwim bonus
+ * - Air Speed default = 0 + bio:speedAir bonus
  */
 function computeBioDerivedStats(sheet) {
   const safe = normalizeCharacterSheet(sheet);
   const b = safe.bio;
+  const { totals } = computeSheetStatBonuses(safe);
   const subskills = safe.skills.subskills || [];
   const healthSub =
     subskills.find((s) => s.id === b.healthSubskillId) ||
     subskills.find((s) => s.id === 'sub-resilience') ||
     null;
 
-  const healthSubstatMod = healthSub ? (Number(healthSub.modifier) || 0) : 0;
+  const healthBaseMod = healthSub ? (Number(healthSub.modifier) || 0) : 0;
+  const healthTraitBonus = healthSub ? (totals[`subskill:${healthSub.id}`] || 0) : 0;
+  const healthSubstatMod = healthBaseMod + healthTraitBonus;
   const healthSubskillName = healthSub ? (healthSub.name || 'Health') : 'Health';
 
   const naebu = Number(b.naebuLevel) || 0;
   const outer = Number(b.oebuMabeopLevel) || 0;
-  const land = Math.max(0, Number(b.speedLand) || 0);
 
-  const defaultMaxHp = 3 * naebu + healthSubstatMod + 4;
+  const hpBonus = totals['bio:maxHp'] || 0;
+  const kiBonus = totals['bio:maxKi'] || 0;
+  const landBonus = totals['bio:speedLand'] || 0;
+  const swimBonus = totals['bio:speedSwim'] || 0;
+  const airBonus = totals['bio:speedAir'] || 0;
+
+  const baseLand = Math.max(0, Number(b.speedLand) || 0);
+  const land = Math.max(0, baseLand + landBonus);
+
+  const defaultMaxHp = 3 * naebu + healthSubstatMod + 4 + hpBonus;
   const maxHp = b.hpMaxOverrideEnabled ? (Number(b.hpMaxOverride) || 0) : defaultMaxHp;
 
-  const defaultMaxKi = outer * outer + naebu * naebu + 4;
+  const defaultMaxKi = outer * outer + naebu * naebu + 4 + kiBonus;
   const maxKi = b.kiMaxOverrideEnabled ? (Number(b.kiMaxOverride) || 0) : defaultMaxKi;
 
-  const defaultSwim = Math.floor(land / 2);
+  const defaultSwim = Math.max(0, Math.floor(land / 2) + swimBonus);
   const swim = b.speedSwimOverrideEnabled ? (Number(b.speedSwimOverride) || 0) : defaultSwim;
 
-  const defaultAir = 0;
+  const defaultAir = Math.max(0, airBonus);
   const air = b.speedAirOverrideEnabled ? (Number(b.speedAirOverride) || 0) : defaultAir;
 
   return {
     healthSubstatMod,
     healthSubskillName,
+    hpBonus,
+    kiBonus,
+    landBonus,
+    swimBonus,
+    airBonus,
     defaultMaxHp,
     maxHp,
     defaultMaxKi,
@@ -5019,7 +5372,8 @@ function computeBioDerivedStats(sheet) {
 
 /**
  * Computes the exact dice roll parameters for any selected Superskill + Subskill pair:
- * Total Modifier = Superskill Modifier + Subskill Modifier
+ * Total Modifier = Effective Superskill Modifier + Effective Subskill Modifier
+ * (both include Background/Race/Title stat modifications)
  * Exploding Dice Mode = Subskill's exploding dice mode (Superskills have none).
  */
 function computeSkillPairRoll(sheet, superskillId, subskillId, diceCount = 3) {
@@ -5029,8 +5383,12 @@ function computeSkillPairRoll(sheet, superskillId, subskillId, diceCount = 3) {
   const sub = safeSheet.skills.subskills.find((s) => s.id === subskillId);
   if (!superMeta || !sub) return null;
 
-  const superskillMod = safeSheet.skills.superskills[superMeta.id] ?? 0;
-  const subskillMod = sub.modifier ?? 0;
+  const { totals } = computeSheetStatBonuses(safeSheet);
+  const superskillBonus = totals[`superskill:${superMeta.id}`] || 0;
+  const subskillBonus = totals[`subskill:${sub.id}`] || 0;
+
+  const superskillMod = (safeSheet.skills.superskills[superMeta.id] ?? 0) + superskillBonus;
+  const subskillMod = (sub.modifier ?? 0) + subskillBonus;
   const totalModifier = superskillMod + subskillMod;
 
   return {
@@ -5040,6 +5398,8 @@ function computeSkillPairRoll(sheet, superskillId, subskillId, diceCount = 3) {
     superskillLabel: superMeta.label,
     superskillMod,
     subskillMod,
+    superskillBonus,
+    subskillBonus,
     totalModifier,
     explodeMode: sub.explodeMode,
     diceCount: clampInt(diceCount, 1, 100, 3),
@@ -5354,6 +5714,7 @@ function initCharacterSheetWorkspace({ storage, getDiceCount, onSelectSkillPair 
   let selectedSubskillId = null;
   let bioEditing = false;
   let addingWoundInView = false;
+  let bgEditing = false;
 
   const getActiveSheet = () =>
     sheetsState.sheets.find((s) => s.id === sheetsState.activeId) || sheetsState.sheets[0];
@@ -5401,6 +5762,7 @@ function initCharacterSheetWorkspace({ storage, getDiceCount, onSelectSkillPair 
     schoolsBody: document.getElementById('schools-tile-body'),
     backgroundBody: document.getElementById('background-tile-body'),
     addBgRowBtn: document.getElementById('add-bg-row-btn'),
+    bgEditToggleBtn: document.getElementById('bg-edit-toggle-btn'),
     remindersBody: document.getElementById('reminders-tile-body'),
   };
 
@@ -5980,6 +6342,10 @@ function initCharacterSheetWorkspace({ storage, getDiceCount, onSelectSkillPair 
         persistSheets();
         if (key === 'name') {
           syncToolbarUI();
+        } else if (key === 'race') {
+          sheet.background.race.title = b.race;
+          persistSheets();
+          renderBackgroundTile();
         } else if (key === 'nameColor') {
           const nameIn = ui.bioBody.querySelector('[data-bio-edit="name"]');
           if (nameIn) nameIn.style.color = b.nameColor;
@@ -6125,6 +6491,7 @@ function initCharacterSheetWorkspace({ storage, getDiceCount, onSelectSkillPair 
 
   function renderSkillsTile() {
     const sheet = getActiveSheet();
+    const { totals: statBonuses, sources: statSources } = computeSheetStatBonuses(sheet);
 
     if (ui.superskillsBar) {
       ui.superskillsBar.innerHTML = '';
@@ -6148,6 +6515,16 @@ function initCharacterSheetWorkspace({ storage, getDiceCount, onSelectSkillPair 
 
         nameCell.appendChild(dot);
         nameCell.appendChild(lbl);
+
+        const supKey = `superskill:${sup.id}`;
+        const supBonus = statBonuses[supKey] || 0;
+        if (supBonus !== 0) {
+          const badge = document.createElement('span');
+          badge.className = `skill-trait-bonus${supBonus < 0 ? ' is-neg' : ''}`;
+          badge.textContent = `(${fmtSigned(supBonus)})`;
+          badge.title = `Trait bonus: ${(statSources[supKey] || []).join(', ')}`;
+          nameCell.appendChild(badge);
+        }
 
         const modIn = document.createElement('input');
         modIn.type = 'number';
@@ -6210,6 +6587,16 @@ function initCharacterSheetWorkspace({ storage, getDiceCount, onSelectSkillPair 
         nameCell.appendChild(dot);
         nameCell.appendChild(nameIn);
 
+        const subKey = `subskill:${sub.id}`;
+        const subBonus = statBonuses[subKey] || 0;
+        if (subBonus !== 0) {
+          const badge = document.createElement('span');
+          badge.className = `skill-trait-bonus${subBonus < 0 ? ' is-neg' : ''}`;
+          badge.textContent = `(${fmtSigned(subBonus)})`;
+          badge.title = `Trait bonus: ${(statSources[subKey] || []).join(', ')}`;
+          nameCell.appendChild(badge);
+        }
+
         // Prof / Exploding Dice Tier (Unmodified / Proficiency / Expertise / Mastery)
         const tierSel = document.createElement('select');
         tierSel.className = 'sheet-select-sm';
@@ -6235,7 +6622,9 @@ function initCharacterSheetWorkspace({ storage, getDiceCount, onSelectSkillPair 
         modIn.max = '99';
         modIn.className = 'skill-mod-input';
         modIn.value = String(sub.modifier ?? 0);
-        modIn.title = 'Subskill modifier';
+        modIn.title = subBonus !== 0
+          ? `Base ${fmtSigned(sub.modifier)} + Trait ${fmtSigned(subBonus)} = ${fmtSigned((sub.modifier || 0) + subBonus)}`
+          : 'Subskill modifier';
         modIn.setAttribute('aria-label', `${sub.name || 'Subskill'} modifier`);
         modIn.addEventListener('click', (e) => e.stopPropagation());
         modIn.addEventListener('input', () => {
@@ -6281,7 +6670,7 @@ function initCharacterSheetWorkspace({ storage, getDiceCount, onSelectSkillPair 
     syncSkillSelection();
   }
 
-  // ---- Tile 3: Powers ----
+  // ---- Tile 3: Powers (Includes Title-Granted Powers from Tile 5) ----
   function renderPowersTile() {
     if (!ui.powersBody) return;
     const sheet = getActiveSheet();
@@ -6289,6 +6678,48 @@ function initCharacterSheetWorkspace({ storage, getDiceCount, onSelectSkillPair 
 
     const list = document.createElement('div');
     list.className = 'sheet-card-list';
+
+    // Powers automatically granted by Titles in Tile 5
+    const titlePowers = getTitleGrantedPowers(sheet);
+    titlePowers.forEach((tp) => {
+      const card = document.createElement('div');
+      card.className = 'sheet-item-card power-from-title-card';
+
+      const head = document.createElement('div');
+      head.className = 'bio-subtile-head';
+
+      const left = document.createElement('div');
+      left.className = 'bg-subtile-header-left';
+      const nameSpan = document.createElement('strong');
+      nameSpan.style.fontSize = '0.84rem';
+      nameSpan.textContent = `⚡ ${tp.name || 'Unnamed Power'}`;
+      const srcBadge = document.createElement('span');
+      srcBadge.className = 'power-source-badge';
+      srcBadge.textContent = `From Title: ${tp.sourceTitle}`;
+      left.appendChild(nameSpan);
+      left.appendChild(srcBadge);
+
+      const meta = document.createElement('div');
+      meta.className = 'bg-pills-row';
+      [tp.actionCost, tp.kiCost].filter(Boolean).forEach((txt) => {
+        const pill = document.createElement('span');
+        pill.className = 'bio-auto-badge';
+        pill.textContent = txt;
+        meta.appendChild(pill);
+      });
+
+      head.appendChild(left);
+      head.appendChild(meta);
+
+      const desc = document.createElement('div');
+      desc.style.fontSize = '0.78rem';
+      desc.style.lineHeight = '1.45';
+      desc.textContent = tp.description || 'No description.';
+
+      card.appendChild(head);
+      card.appendChild(desc);
+      list.appendChild(card);
+    });
 
     sheet.powers.forEach((pwr) => {
       const card = document.createElement('div');
@@ -6372,54 +6803,465 @@ function initCharacterSheetWorkspace({ storage, getDiceCount, onSelectSkillPair 
     ui.schoolsBody.appendChild(field);
   }
 
-  // ---- Tile 5: Background, Race, Titles ----
+  // ---- Tile 5: Background, Race & Titles (Subtiles + Stat Mods + Title Powers) ----
+  function getStatTargetGroups(sheet) {
+    return [
+      {
+        label: 'Superskills',
+        options: SUPERSKILLS.map((s) => ({ id: `superskill:${s.id}`, label: s.label })),
+      },
+      {
+        label: 'Subskills',
+        options: (sheet.skills.subskills || []).map((s) => ({
+          id: `subskill:${s.id}`,
+          label: s.name || 'Unnamed Skill',
+        })),
+      },
+      {
+        label: 'Bio Vitals & Speeds',
+        options: [
+          { id: 'bio:maxHp', label: 'Max HP' },
+          { id: 'bio:maxKi', label: 'Max Ki' },
+          { id: 'bio:speedLand', label: 'Land Speed' },
+          { id: 'bio:speedSwim', label: 'Swim Speed' },
+          { id: 'bio:speedAir', label: 'Air Speed' },
+        ],
+      },
+    ];
+  }
+
+  function resolveStatTargetLabel(sheet, targetId) {
+    const groups = getStatTargetGroups(sheet);
+    for (const g of groups) {
+      const found = g.options.find((o) => o.id === targetId);
+      if (found) return found.label;
+    }
+    return targetId;
+  }
+
+  function renderStatOptionsHtml(sheet, selectedId) {
+    return getStatTargetGroups(sheet)
+      .map(
+        (g) => `
+        <optgroup label="${escapeHtml(g.label)}">
+          ${g.options
+            .map((o) => `<option value="${escapeHtml(o.id)}" ${o.id === selectedId ? 'selected' : ''}>${escapeHtml(o.label)}</option>`)
+            .join('')}
+        </optgroup>`
+      )
+      .join('');
+  }
+
   function renderBackgroundTile() {
     if (!ui.backgroundBody) return;
     const sheet = getActiveSheet();
-    ui.backgroundBody.innerHTML = '';
+    const bg = sheet.background;
 
-    const list = document.createElement('div');
-    list.className = 'sheet-card-list';
+    if (ui.bgEditToggleBtn) {
+      ui.bgEditToggleBtn.textContent = bgEditing ? 'Done' : 'Edit';
+      ui.bgEditToggleBtn.setAttribute('aria-pressed', String(bgEditing));
+    }
 
-    sheet.background.forEach((row) => {
-      const card = document.createElement('div');
-      card.className = 'sheet-item-card';
+    const getSub = (ref) => {
+      if (ref === 'core:background') return bg.background;
+      if (ref === 'core:race') return bg.race;
+      if (ref.startsWith('title:')) {
+        return bg.titles.find((t) => t.id === ref.slice(6)) || null;
+      }
+      return null;
+    };
 
-      const top = document.createElement('div');
-      top.className = 'sheet-item-top';
+    const renderModPills = (statMods) => {
+      const active = (statMods || []).filter((m) => (Number(m.value) || 0) !== 0);
+      if (!active.length) return '';
+      return `<div class="bg-pills-row">${active
+        .map((m) => {
+          const v = Number(m.value) || 0;
+          return `<span class="bg-mod-pill ${v > 0 ? 'is-pos' : 'is-neg'}">${fmtSigned(v)} ${escapeHtml(resolveStatTargetLabel(sheet, m.target))}</span>`;
+        })
+        .join('')}</div>`;
+    };
 
-      const titleIn = document.createElement('input');
-      titleIn.type = 'text';
-      titleIn.className = 'sheet-input';
-      titleIn.value = row.title;
-      titleIn.placeholder = 'Title (e.g. Background, Race, Title)';
-      titleIn.addEventListener('input', () => { row.title = titleIn.value; persistSheets(); });
+    const renderPowerPills = (powers) => {
+      const list = powers || [];
+      if (!list.length) return '';
+      return `<div class="bg-pills-row">${list
+        .map((p) => {
+          const meta = [p.actionCost, p.kiCost].filter(Boolean).join(' · ');
+          return `<span class="bg-power-pill" title="${escapeHtml(p.description || '')}">⚡ ${escapeHtml(p.name || 'Unnamed Power')}${meta ? ` (${escapeHtml(meta)})` : ''}</span>`;
+        })
+        .join('')}</div>`;
+    };
 
-      const delBtn = document.createElement('button');
-      delBtn.type = 'button';
-      delBtn.className = 'btn-row-del';
-      delBtn.textContent = '×';
-      delBtn.title = 'Remove row';
-      delBtn.addEventListener('click', () => {
-        sheet.background = sheet.background.filter((r) => r.id !== row.id);
-        persistSheets();
-        renderBackgroundTile();
+    if (!bgEditing) {
+      const renderViewCard = ({ badge, badgeClass, title, description, statMods, grantedPowers, collapsed, toggleRef, deleteTitleId = null }) => {
+        const descHtml = (description || '').trim()
+          ? escapeHtml(description).replace(/\n/g, '<br />')
+          : '<span class="bio-subtile-hint">No description added yet.</span>';
+        return `
+          <article class="bg-subtile-card${collapsed ? ' is-collapsed' : ''}">
+            <div class="bg-subtile-header">
+              <div class="bg-subtile-header-left">
+                <span class="bg-badge ${badgeClass}">${badge}</span>
+                <h3 class="bg-subtile-name">${escapeHtml(title || `Untitled ${badge}`)}</h3>
+              </div>
+              <div class="tile-header-actions">
+                <button type="button" class="tile-icon-btn" data-bg-toggle="${escapeHtml(toggleRef)}" title="${collapsed ? 'Expand' : 'Collapse'}">${collapsed ? '+' : '−'}</button>
+                ${deleteTitleId ? `<button type="button" class="btn-row-del" data-bg-del-title="${escapeHtml(deleteTitleId)}" title="Remove title">×</button>` : ''}
+              </div>
+            </div>
+            ${
+              collapsed
+                ? ''
+                : `<div class="bg-subtile-body">
+                    <div>${descHtml}</div>
+                    ${renderModPills(statMods)}
+                    ${grantedPowers ? renderPowerPills(grantedPowers) : ''}
+                  </div>`
+            }
+          </article>
+        `;
+      };
+
+      ui.backgroundBody.innerHTML = `
+        <div class="bio-stack">
+          <div class="bg-core-grid">
+            ${renderViewCard({
+              badge: 'Background',
+              badgeClass: 'is-bg',
+              title: bg.background.title,
+              description: bg.background.description,
+              statMods: bg.background.statMods,
+              collapsed: bg.background.collapsed,
+              toggleRef: 'core:background',
+            })}
+            ${renderViewCard({
+              badge: 'Race',
+              badgeClass: 'is-race',
+              title: bg.race.title || sheet.bio.race,
+              description: bg.race.description,
+              statMods: bg.race.statMods,
+              collapsed: bg.race.collapsed,
+              toggleRef: 'core:race',
+            })}
+          </div>
+
+          <div class="bio-stack">
+            <span class="bio-subtile-title">Titles (${bg.titles.length})</span>
+            ${
+              bg.titles.length > 0
+                ? bg.titles
+                    .map((t) =>
+                      renderViewCard({
+                        badge: 'Title',
+                        badgeClass: 'is-title',
+                        title: t.title,
+                        description: t.description,
+                        statMods: t.statMods,
+                        grantedPowers: t.grantedPowers,
+                        collapsed: t.collapsed,
+                        toggleRef: `title:${t.id}`,
+                        deleteTitleId: t.id,
+                      })
+                    )
+                    .join('')
+                : '<div class="bg-empty-box">No Titles yet. Click <strong>+ Add Title</strong> above.</div>'
+            }
+          </div>
+        </div>
+      `;
+
+      ui.backgroundBody.querySelectorAll('[data-bg-toggle]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const sub = getSub(btn.dataset.bgToggle);
+          if (sub) {
+            sub.collapsed = !sub.collapsed;
+            persistSheets();
+            renderBackgroundTile();
+          }
+        });
       });
 
-      const desc = document.createElement('textarea');
-      desc.className = 'sheet-textarea';
-      desc.value = row.description;
-      desc.placeholder = 'Description…';
-      desc.addEventListener('input', () => { row.description = desc.value; persistSheets(); });
+      ui.backgroundBody.querySelectorAll('[data-bg-del-title]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          bg.titles = bg.titles.filter((t) => t.id !== btn.dataset.bgDelTitle);
+          persistSheets();
+          renderBackgroundTile();
+          renderBioTile();
+          renderSkillsTile();
+          renderPowersTile();
+        });
+      });
+      return;
+    }
 
-      top.appendChild(titleIn);
-      top.appendChild(delBtn);
-      card.appendChild(top);
-      card.appendChild(desc);
-      list.appendChild(card);
+    // ---- Editing Mode ----
+    const renderEditCard = ({ badge, badgeClass, title, description, statMods, grantedPowers, allowPowers = false, keyPrefix, titlePlaceholder, descPlaceholder, deleteTitleId = null, hint = '' }) => {
+      const mods = statMods || [];
+      const powers = grantedPowers || [];
+      return `
+        <article class="bg-subtile-card">
+          <div class="bg-subtile-header">
+            <div class="bg-subtile-header-left">
+              <span class="bg-badge ${badgeClass}">${badge}</span>
+              ${hint ? `<span class="bio-subtile-hint">${escapeHtml(hint)}</span>` : ''}
+            </div>
+            ${deleteTitleId ? `<button type="button" class="btn-subtle btn-xs" data-bg-del-title="${escapeHtml(deleteTitleId)}">Remove</button>` : '<span class="bio-subtile-hint">Core Subtile</span>'}
+          </div>
+          <div class="bg-subtile-edit">
+            <label class="sheet-field">
+              <span class="sheet-field-label">${badge} Name</span>
+              <input type="text" class="sheet-input" data-bg-edit-title="${escapeHtml(keyPrefix)}" value="${escapeHtml(title)}" placeholder="${escapeHtml(titlePlaceholder)}" />
+            </label>
+            <label class="sheet-field">
+              <span class="sheet-field-label">Description / Effects</span>
+              <textarea class="sheet-textarea" data-bg-edit-desc="${escapeHtml(keyPrefix)}" placeholder="${escapeHtml(descPlaceholder)}">${escapeHtml(description)}</textarea>
+            </label>
+
+            <div class="bg-subbox">
+              <div class="bio-subtile-head">
+                <span class="bio-subtile-title">Stat Modifications (${mods.length})</span>
+                <button type="button" class="btn-subtle btn-xs" data-bg-add-mod="${escapeHtml(keyPrefix)}">+ Add Mod</button>
+              </div>
+              ${
+                mods.length > 0
+                  ? mods
+                      .map(
+                        (m) => `
+                        <div class="bg-mod-edit-row">
+                          <select class="sheet-select-sm" data-bg-mod-target="${escapeHtml(keyPrefix)}|${escapeHtml(m.id)}">${renderStatOptionsHtml(sheet, m.target)}</select>
+                          <input type="number" min="-99" max="99" class="sheet-input subskill-mod-input" data-bg-mod-val="${escapeHtml(keyPrefix)}|${escapeHtml(m.id)}" value="${m.value}" />
+                          <button type="button" class="btn-row-del" data-bg-del-mod="${escapeHtml(keyPrefix)}|${escapeHtml(m.id)}" title="Remove stat mod">×</button>
+                        </div>`
+                      )
+                      .join('')
+                  : '<div class="bio-subtile-hint">No stat bonuses attached.</div>'
+              }
+            </div>
+
+            ${
+              allowPowers
+                ? `<div class="bg-subbox">
+                    <div class="bio-subtile-head">
+                      <span class="bio-subtile-title">Granted Powers (${powers.length})</span>
+                      <button type="button" class="btn-subtle btn-xs" data-bg-add-power="${escapeHtml(deleteTitleId)}">+ Add Power</button>
+                    </div>
+                    ${
+                      powers.length > 0
+                        ? powers
+                            .map(
+                              (p) => `
+                              <div class="sheet-item-card">
+                                <div class="power-meta-grid">
+                                  <input type="text" class="sheet-input" data-bg-tp="${escapeHtml(deleteTitleId)}|${escapeHtml(p.id)}|name" value="${escapeHtml(p.name)}" placeholder="Power Name" />
+                                  <input type="text" class="sheet-input" data-bg-tp="${escapeHtml(deleteTitleId)}|${escapeHtml(p.id)}|actionCost" value="${escapeHtml(p.actionCost)}" placeholder="Action cost" />
+                                  <input type="text" class="sheet-input" data-bg-tp="${escapeHtml(deleteTitleId)}|${escapeHtml(p.id)}|kiCost" value="${escapeHtml(p.kiCost)}" placeholder="Ki cost" />
+                                  <button type="button" class="btn-row-del" data-bg-del-power="${escapeHtml(deleteTitleId)}|${escapeHtml(p.id)}" title="Remove power">×</button>
+                                </div>
+                                <textarea class="sheet-textarea" data-bg-tp="${escapeHtml(deleteTitleId)}|${escapeHtml(p.id)}|description" placeholder="Power description…">${escapeHtml(p.description)}</textarea>
+                              </div>`
+                            )
+                            .join('')
+                        : '<div class="bio-subtile-hint">No powers granted by this title yet.</div>'
+                    }
+                  </div>`
+                : ''
+            }
+          </div>
+        </article>
+      `;
+    };
+
+    ui.backgroundBody.innerHTML = `
+      <div class="bio-stack">
+        <div class="bg-core-grid">
+          ${renderEditCard({
+            badge: 'Background',
+            badgeClass: 'is-bg',
+            title: bg.background.title,
+            description: bg.background.description,
+            statMods: bg.background.statMods,
+            keyPrefix: 'core:background',
+            titlePlaceholder: 'e.g. Wandering Disciple',
+            descPlaceholder: 'What this background grants…',
+          })}
+          ${renderEditCard({
+            badge: 'Race',
+            badgeClass: 'is-race',
+            title: bg.race.title || sheet.bio.race,
+            description: bg.race.description,
+            statMods: bg.race.statMods,
+            keyPrefix: 'core:race',
+            titlePlaceholder: 'e.g. Human',
+            descPlaceholder: 'Racial traits and abilities…',
+            hint: 'Synced with Bio Race',
+          })}
+        </div>
+
+        <div class="bio-stack">
+          <span class="bio-subtile-title">Titles (${bg.titles.length})</span>
+          ${
+            bg.titles.length > 0
+              ? bg.titles
+                  .map((t) =>
+                    renderEditCard({
+                      badge: 'Title',
+                      badgeClass: 'is-title',
+                      title: t.title,
+                      description: t.description,
+                      statMods: t.statMods,
+                      grantedPowers: t.grantedPowers,
+                      allowPowers: true,
+                      keyPrefix: `title:${t.id}`,
+                      titlePlaceholder: 'e.g. Iron Palm Initiate',
+                      descPlaceholder: 'What this title does…',
+                      deleteTitleId: t.id,
+                    })
+                  )
+                  .join('')
+              : '<div class="bg-empty-box">No Titles yet. Click <strong>+ Add Title</strong> above.</div>'
+          }
+        </div>
+      </div>
+    `;
+
+    const syncDependents = () => {
+      renderBioTile();
+      renderSkillsTile();
+      renderPowersTile();
+    };
+
+    ui.backgroundBody.querySelectorAll('[data-bg-edit-title]').forEach((inp) => {
+      inp.addEventListener('input', () => {
+        const ref = inp.dataset.bgEditTitle;
+        const sub = getSub(ref);
+        if (!sub) return;
+        sub.title = inp.value;
+        if (ref === 'core:race') {
+          sheet.bio.race = inp.value;
+        }
+        persistSheets();
+        if (ref === 'core:race') renderBioTile();
+        if (ref.startsWith('title:')) renderPowersTile();
+      });
     });
 
-    ui.backgroundBody.appendChild(list);
+    ui.backgroundBody.querySelectorAll('[data-bg-edit-desc]').forEach((area) => {
+      area.addEventListener('input', () => {
+        const sub = getSub(area.dataset.bgEditDesc);
+        if (sub) {
+          sub.description = area.value;
+          persistSheets();
+        }
+      });
+    });
+
+    ui.backgroundBody.querySelectorAll('[data-bg-del-title]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        bg.titles = bg.titles.filter((t) => t.id !== btn.dataset.bgDelTitle);
+        persistSheets();
+        renderBackgroundTile();
+        syncDependents();
+      });
+    });
+
+    ui.backgroundBody.querySelectorAll('[data-bg-add-mod]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const sub = getSub(btn.dataset.bgAddMod);
+        if (!sub) return;
+        if (!Array.isArray(sub.statMods)) sub.statMods = [];
+        sub.statMods.push({
+          id: `sm-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 5)}`,
+          target: 'superskill:physical',
+          value: 1,
+        });
+        persistSheets();
+        renderBackgroundTile();
+        syncDependents();
+      });
+    });
+
+    ui.backgroundBody.querySelectorAll('[data-bg-mod-target]').forEach((sel) => {
+      sel.addEventListener('change', () => {
+        const [ref, modId] = sel.dataset.bgModTarget.split('|');
+        const mod = getSub(ref)?.statMods?.find((m) => m.id === modId);
+        if (mod) {
+          mod.target = sel.value;
+          persistSheets();
+          syncDependents();
+        }
+      });
+    });
+
+    ui.backgroundBody.querySelectorAll('[data-bg-mod-val]').forEach((inp) => {
+      inp.addEventListener('input', () => {
+        const [ref, modId] = inp.dataset.bgModVal.split('|');
+        const mod = getSub(ref)?.statMods?.find((m) => m.id === modId);
+        const n = Number.parseInt(inp.value, 10);
+        if (mod && !Number.isNaN(n)) {
+          mod.value = Math.min(99, Math.max(-99, n));
+          persistSheets();
+          syncDependents();
+        }
+      });
+    });
+
+    ui.backgroundBody.querySelectorAll('[data-bg-del-mod]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const [ref, modId] = btn.dataset.bgDelMod.split('|');
+        const sub = getSub(ref);
+        if (sub && Array.isArray(sub.statMods)) {
+          sub.statMods = sub.statMods.filter((m) => m.id !== modId);
+          persistSheets();
+          renderBackgroundTile();
+          syncDependents();
+        }
+      });
+    });
+
+    ui.backgroundBody.querySelectorAll('[data-bg-add-power]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const t = bg.titles.find((item) => item.id === btn.dataset.bgAddPower);
+        if (!t) return;
+        if (!Array.isArray(t.grantedPowers)) t.grantedPowers = [];
+        t.grantedPowers.push({
+          id: `tp-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 5)}`,
+          name: '',
+          actionCost: '',
+          kiCost: '',
+          description: '',
+        });
+        persistSheets();
+        renderBackgroundTile();
+        renderPowersTile();
+      });
+    });
+
+    ui.backgroundBody.querySelectorAll('[data-bg-tp]').forEach((el) => {
+      el.addEventListener('input', () => {
+        const [titleId, pwrId, field] = el.dataset.bgTp.split('|');
+        const t = bg.titles.find((item) => item.id === titleId);
+        const p = t?.grantedPowers?.find((item) => item.id === pwrId);
+        if (p) {
+          p[field] = el.value;
+          persistSheets();
+          renderPowersTile();
+        }
+      });
+    });
+
+    ui.backgroundBody.querySelectorAll('[data-bg-del-power]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const [titleId, pwrId] = btn.dataset.bgDelPower.split('|');
+        const t = bg.titles.find((item) => item.id === titleId);
+        if (t && Array.isArray(t.grantedPowers)) {
+          t.grantedPowers = t.grantedPowers.filter((item) => item.id !== pwrId);
+          persistSheets();
+          renderBackgroundTile();
+          renderPowersTile();
+        }
+      });
+    });
   }
 
   // ---- Tile 6: Reminders ----
@@ -6697,16 +7539,30 @@ function initCharacterSheetWorkspace({ storage, getDiceCount, onSelectSkillPair 
     });
   }
 
+  if (ui.bgEditToggleBtn) {
+    ui.bgEditToggleBtn.addEventListener('click', () => {
+      bgEditing = !bgEditing;
+      renderBackgroundTile();
+    });
+  }
+
   if (ui.addBgRowBtn) {
     ui.addBgRowBtn.addEventListener('click', () => {
       const sheet = getActiveSheet();
-      sheet.background.push({
-        id: `bg-${Date.now().toString(36)}`,
+      const newTitle = {
+        id: `title-${Date.now().toString(36)}`,
         title: '',
         description: '',
-      });
+        collapsed: false,
+        statMods: [],
+        grantedPowers: [],
+      };
+      sheet.background.titles.push(newTitle);
+      bgEditing = true;
       persistSheets();
       renderBackgroundTile();
+      const inp = ui.backgroundBody?.querySelector(`[data-bg-edit-title="title:${newTitle.id}"]`);
+      if (inp) inp.focus();
     });
   }
 
