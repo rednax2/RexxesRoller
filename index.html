@@ -174,7 +174,7 @@ aria-label="Custom preset name"
 </div>
 </div>
 <div>
-<h1 class="app-title">d6 Tabletop Roller <span class="app-version" id="app-version">v2.6</span></h1>
+<h1 class="app-title">d6 Tabletop Roller <span class="app-version" id="app-version">v2.7</span></h1>
 <p class="app-subtitle">Multi-mode d6 engine with exploding dice &amp; character sheet tiles</p>
 </div>
 </div>
@@ -231,11 +231,14 @@ Reset Layout
 <div class="rolodex-header">
 <div>
 <h2 class="section-heading" style="margin-bottom: 2px;">Character Rolodex</h2>
-<p class="mode-caption" style="margin: 0;">
-Published sheets appear here. Currently running in local preview mode — ready to connect to a cloud backend later.
+<p id="rolodex-caption" class="mode-caption" style="margin: 0;">
+Published sheets appear here.
 </p>
 </div>
+<div class="toolbar-group">
+<button type="button" id="rolodex-refresh-btn" class="btn-subtle btn-xs">Refresh</button>
 <button type="button" id="rolodex-close-btn" class="btn-subtle btn-xs">Close</button>
+</div>
 </div>
 <div id="rolodex-list" class="rolodex-list"></div>
 </section>
@@ -2434,6 +2437,8 @@ const sub = safeSheet.skills.subskills.find((s) => s.id === subskillId);
 if (!sub) return null;
 return computeSkillPairRoll(safeSheet, sub.superskill, sub.id, diceCount);
 }
+const ROLODEX_API_URL =
+'https://script.google.com/macros/s/AKfycbyj40Qj2XQ6w8MFCz1W3mWT_ocGQmWRgEjeTNatoSYcIZJKlnlSXntZh57FYBVeAcbfDw/exec';
 function createLocalRolodexAdapter(storage) {
 return {
 backendName: 'local-preview',
@@ -2464,6 +2469,80 @@ storage.saveRolodex(next);
 return true;
 },
 };
+}
+function createGoogleSheetsRolodexAdapter(apiUrl, storage, fetchImpl = globalThis.fetch) {
+const endpoint = String(apiUrl || '').trim();
+const localFallback = createLocalRolodexAdapter(storage);
+return {
+backendName: 'google-sheets',
+endpoint,
+async listPublic() {
+const res = await fetchImpl(endpoint, { method: 'GET', redirect: 'follow' });
+if (!res.ok) throw new Error(`Rolodex fetch failed (${res.status})`);
+const data = await res.json();
+if (!data || !data.ok || !Array.isArray(data.sheets)) {
+throw new Error(data?.error || 'Invalid Rolodex response');
+}
+const normalized = data.sheets.map((item) => normalizeCharacterSheet(item));
+storage.saveRolodex(normalized);
+return normalized;
+},
+async publishSheet(sheet) {
+const now = new Date().toISOString();
+const clean = normalizeCharacterSheet({
+...sheet,
+visibility: 'public',
+publishedAt: sheet.publishedAt || now,
+updatedAt: now,
+});
+const publicCopy = { ...clean, editKey: '' };
+const res = await fetchImpl(endpoint, {
+method: 'POST',
+redirect: 'follow',
+headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+body: JSON.stringify({
+action: 'publish',
+id: clean.id,
+editKey: clean.editKey,
+sheet: publicCopy,
+}),
+});
+if (!res.ok) throw new Error(`Publish failed (${res.status})`);
+const data = await res.json();
+if (!data || !data.ok) throw new Error(data?.error || 'Publish rejected by Rolodex');
+const published = {
+...clean,
+publishedAt: data.publishedAt || clean.publishedAt,
+updatedAt: data.updatedAt || clean.updatedAt,
+};
+await localFallback.publishSheet(published);
+return published;
+},
+async unpublishSheet(sheetId, editKey) {
+const res = await fetchImpl(endpoint, {
+method: 'POST',
+redirect: 'follow',
+headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+body: JSON.stringify({
+action: 'unpublish',
+id: sheetId,
+editKey,
+}),
+});
+if (!res.ok) throw new Error(`Unpublish failed (${res.status})`);
+const data = await res.json();
+if (!data || !data.ok) throw new Error(data?.error || 'Unpublish rejected by Rolodex');
+await localFallback.unpublishSheet(sheetId, editKey);
+return true;
+},
+};
+}
+function createRolodexAdapter(storage, apiUrl = ROLODEX_API_URL, fetchImpl = globalThis.fetch) {
+const cleanUrl = String(apiUrl || '').trim();
+if (/^https:\/\/script\.google\.com\/macros\/s\/.+\/exec(\?.*)?$/i.test(cleanUrl)) {
+return createGoogleSheetsRolodexAdapter(cleanUrl, storage, fetchImpl);
+}
+return createLocalRolodexAdapter(storage);
 }
 const ROW_UNIT_PX = 56;
 const GRID_GAP_PX = 14;
@@ -2652,7 +2731,7 @@ return String(str ?? '')
 .replace(/"/g, '&quot;');
 }
 function initCharacterSheetWorkspace({ storage, getDiceCount, onSelectSkillPair }) {
-const rolodex = createLocalRolodexAdapter(storage);
+const rolodex = createRolodexAdapter(storage);
 function loadInitialSheets() {
 const saved = storage.loadSheets();
 if (saved && Array.isArray(saved.sheets) && saved.sheets.length > 0) {
@@ -2693,6 +2772,8 @@ sheetPublishBtn: document.getElementById('sheet-publish-btn'),
 rolodexToggleBtn: document.getElementById('rolodex-toggle-btn'),
 rolodexCount: document.getElementById('rolodex-count'),
 rolodexPanel: document.getElementById('rolodex-panel'),
+rolodexCaption: document.getElementById('rolodex-caption'),
+rolodexRefreshBtn: document.getElementById('rolodex-refresh-btn'),
 rolodexCloseBtn: document.getElementById('rolodex-close-btn'),
 rolodexList: document.getElementById('rolodex-list'),
 layoutLockBtn: document.getElementById('layout-lock-btn'),
@@ -2782,10 +2863,37 @@ ui.tilesMenu.appendChild(label);
 }
 }
 async function refreshRolodex() {
+if (ui.rolodexCaption) {
+ui.rolodexCaption.textContent =
+rolodex.backendName === 'google-sheets'
+? 'Connected to shared Google Sheets Rolodex. Click Open / Import Copy to load any sheet.'
+: 'Local preview mode — paste your Google Apps Script Web App URL into ROLODEX_API_URL to share across players.';
+}
+if (ui.rolodexRefreshBtn) {
+ui.rolodexRefreshBtn.disabled = true;
+ui.rolodexRefreshBtn.textContent = 'Syncing…';
+}
+let syncError = '';
+try {
 rolodexEntries = await rolodex.listPublic();
+} catch (err) {
+syncError = err?.message || 'Unable to reach Rolodex.';
+rolodexEntries = (storage.loadRolodex() || []).map((item) => normalizeCharacterSheet(item));
+} finally {
+if (ui.rolodexRefreshBtn) {
+ui.rolodexRefreshBtn.disabled = false;
+ui.rolodexRefreshBtn.textContent = 'Refresh';
+}
+}
 if (ui.rolodexCount) ui.rolodexCount.textContent = String(rolodexEntries.length);
 if (!ui.rolodexList) return;
 ui.rolodexList.innerHTML = '';
+if (syncError) {
+const warn = document.createElement('div');
+warn.className = 'rolodex-empty';
+warn.textContent = `Could not sync online Rolodex (${syncError}). Showing cached sheets.`;
+ui.rolodexList.appendChild(warn);
+}
 if (rolodexEntries.length === 0) {
 const empty = document.createElement('div');
 empty.className = 'rolodex-empty';
@@ -4891,9 +4999,16 @@ if (ui.sheetVisibilityBtn) {
 ui.sheetVisibilityBtn.addEventListener('click', async () => {
 const active = getActiveSheet();
 if (active.visibility === 'public') {
+ui.sheetVisibilityBtn.disabled = true;
+try {
+await rolodex.unpublishSheet(active.id, active.editKey);
 active.visibility = 'private';
 active.publishedAt = null;
-await rolodex.unpublishSheet(active.id, active.editKey);
+} catch (err) {
+console.error('Unpublish failed:', err);
+} finally {
+ui.sheetVisibilityBtn.disabled = false;
+}
 } else {
 active.visibility = 'public';
 }
@@ -4905,17 +5020,32 @@ await refreshRolodex();
 if (ui.sheetPublishBtn) {
 ui.sheetPublishBtn.addEventListener('click', async () => {
 const active = getActiveSheet();
+ui.sheetPublishBtn.disabled = true;
+ui.sheetPublishBtn.textContent = 'Syncing…';
+try {
 const published = await rolodex.publishSheet(active);
 active.visibility = 'public';
 active.publishedAt = published.publishedAt;
 persistSheets();
 syncToolbarUI();
 await refreshRolodex();
-const original = ui.sheetPublishBtn.textContent;
+const updatedLabel = ui.sheetPublishBtn.textContent;
 ui.sheetPublishBtn.textContent = 'Synced!';
 setTimeout(() => {
-if (ui.sheetPublishBtn) ui.sheetPublishBtn.textContent = original;
-}, 1100);
+if (ui.sheetPublishBtn) ui.sheetPublishBtn.textContent = updatedLabel;
+}, 1200);
+} catch (err) {
+console.error('Publish failed:', err);
+ui.sheetPublishBtn.textContent = 'Retry';
+setTimeout(() => syncToolbarUI(), 1800);
+} finally {
+ui.sheetPublishBtn.disabled = false;
+}
+});
+}
+if (ui.rolodexRefreshBtn) {
+ui.rolodexRefreshBtn.addEventListener('click', async () => {
+await refreshRolodex();
 });
 }
 if (ui.rolodexToggleBtn && ui.rolodexPanel) {
